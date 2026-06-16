@@ -1,0 +1,166 @@
+###############################################################################
+# SUPER-PROMPT — PAPER 4: Framework matricial unificado para CSP-k
+# (versión autónoma y ultra-definida; un agente nuevo puede ejecutarla sin más contexto)
+###############################################################################
+
+## 0. CONTEXTO
+Trabajas en el directorio actual: `06_CSP_Matrix_Framework`. Es el PAPER 4 (el más
+teórico) de una serie sobre planes de muestreo continuo (CSP). Propósito: un FRAMEWORK
+MATRICIAL unificado donde CSP-1, CSP-2, CSP-3 y cualquier CSP-k (verificación de k
+etapas) son casos particulares de UNA sola cadena de Markov finita con estructura de
+bloques (QBD finito), resuelta por su distribución estacionaria.
+Objetivo de publicación: revista teórica/OR sólida (EJOR / Computers & Industrial
+Engineering / J. Applied Probability / Quality & Reliability Eng. Int.). Mínimo Q2.
+Clase `\documentclass[11pt]{article}` con amsmath, amsthm, booktabs, graphicx,
+hyperref, natbib[numbers], xcolor.
+
+## 1. ESTADO ACTUAL VERIFICADO (no rehacer; construir encima)
+- `csp_matrix_framework.py` — modelo + solver estacionario + simulador + auto-test.
+  CORRE Y VALIDA: CSP-1 vs Dodge a 1e-9; CSP-1/2/3 vs formas cerradas a 1e-9; CSP-4
+  (k=3, SIN forma cerrada) vs simulación <1%. REUTILÍZALO, NO lo reescribas (extiéndelo).
+- `article_matrix.tex` — borrador de ~3 pp. que COMPILA, con el TEOREMA DE UNIFICACIÓN
+  enunciado pero con PRUEBA SOLO ESBOZADA (\TODO), banner DRAFT, email placeholder
+  "[INSERT INSTITUTIONAL EMAIL]", y \TODO en Introduction/Related Work/Generality/
+  Results/Limitations/Conclusions y bibliografía incompleta.
+- API del modelo: build_transition_matrix(i,f,p_prime,k) -> (P, idx{'S','M','V'});
+  CSPMatrixModel(i,f,p_prime,k,lot_size) con .pi, .afi, .aoq, .transition_rate,
+  .n_found, .expected_total_cost(...); afi_closed_form(i,f,p,k); simulate_plan(...).
+- Estados: S_0..S_{i-1} (screening), M (muestreo), V_1..V_k (verificación). n=i+1+k.
+  Transiciones (p=p', q=1-p): S_j: p->S_0, q->S_{j+1} (S_{i-1}->M); M: (1-fp)->M,
+  fp->(S_0 si k=0 else V_1); V_j: p->S_0, q->V_{j+1} (V_k->M).
+- AFI = sum pi_Sj + f*pi_M + sum pi_Vj; N_trans = Q*(fp*pi_M si k=0 else p*sum pi_Vj);
+  AOQ=p'(1-AFI); N_found=p'*AFI*Q. Fijos: Q=1000, c_ins=1.0, c_rew=20.0.
+
+## 2. LECCIONES OBLIGATORIAS DE LOS PAPERS 2 Y 3 (ya ejecutados; aplícalas)
+(a) COMPILAR IN SITU: `pdflatex -interaction=nonstopmode article_matrix.tex` 2-3 pasadas
+    EN ESTE directorio. NUNCA uses `-output-directory` (lee el .aux viejo del dir
+    principal y reporta FALSAMENTE "citas indefinidas"). Cierra el PDF antes de compilar
+    (si está bloqueado, pdflatex falla con "I can't write on file .pdf").
+(b) NO pongas comandos frágiles (\citet, matemáticas) en captions de tablas/figuras sin
+    un caption corto opcional: \caption[corto sin comandos]{largo con \citet...}.
+    (Esto causó un .aux corrupto en el Paper 2.)
+(c) HONESTIDAD CIENTÍFICA: distingue SIEMPRE lo DEMOSTRADO de lo verificado
+    numéricamente. Un teorema debe estar PROBADO, no solo validado numéricamente. No
+    sobre-afirmes. Si algo no se sostiene, dilo (en el Paper 3 se comprobó que CSP-3
+    nunca gana bajo costos lineales; no se fabricó una victoria).
+(d) DEFINICIONES CLÁSICAS: el Paper 3 YA reconcilió las reglas. En
+    `../05_CSP_MultiPlan_Comparison/csp_classic_plans.py` está el CSP-2 CLÁSICO
+    (MIL-STD-1235, regla "revertir solo ante un 2º defecto dentro de i unidades
+    muestreadas"; forma cerrada validada) y CSP-3 clásico (ráfaga de 4). ÚSALO para T2
+    (ver abajo): demostrar que el framework matricial también representa el CSP-2 CLÁSICO
+    extendiendo el espacio de estados es una demostración FUERTE de generalidad.
+(e) RUTAS RELATIVAS en todos los scripts (os.path.join(os.path.dirname(
+    os.path.abspath(__file__)), ...)). NO commits de git salvo que se pida. Editar
+    archivos con herramientas de edición, no con shell.
+
+## 3. NOVEDAD Y BAR DE ACEPTACIÓN
+Contribución METODOLÓGICA: un único algoritmo matricial que evalúa y OPTIMIZA toda la
+familia CSP-k, incluyendo planes SIN forma cerrada (CSP-4, CSP-5, híbridos no estándar)
+Y el CSP-2 clásico (con estados de alerta). El núcleo que decide la publicación es la
+DEMOSTRACIÓN COMPLETA del teorema de unificación. Sin prueba completa, no hay paper.
+
+## 4. TAREAS
+
+### T1 — DEMOSTRACIÓN COMPLETA DEL TEOREMA DE UNIFICACIÓN (NÚCLEO)
+Completa la prueba en `article_matrix.tex` por la vía (a): derivar la distribución
+estacionaria en FORMA CERRADA y mostrar igualdad término a término con
+AFI=(u+I_S)/(u+L_S). EL ESQUELETO YA ESTÁ HECHO (verifícalo numéricamente contra
+CSPMatrixModel.pi y luego redáctalo con rigor):
+
+  Ecuaciones de balance de pi P = pi (con p=p', q=1-p):
+  - S_0 recibe TODOS los reseteos por defecto: de cada S_j (prob p), de cada V_j (prob
+    p) y, si k=0, de M (prob fp).
+  - S_j (j>=1) solo recibe de S_{j-1} por conforme: pi_{S_j} = q*pi_{S_{j-1}}
+       => pi_{S_j} = q^j * pi_{S_0},  j=0..i-1.
+  - V_1 = fp*pi_M ; V_j = q*pi_{V_{j-1}}  => pi_{V_j} = q^{j-1} * fp * pi_M  (k>=1).
+  - Balance de M: fp*pi_M = q*pi_{S_{i-1}} + [k>=1] q*pi_{V_k}
+       con q*pi_{V_k} = q^k * fp * pi_M  =>  fp*pi_M (1-q^k) = q*pi_{S_{i-1}} = q^i*pi_{S_0}
+       =>  pi_M = q^i * pi_{S_0} / (fp (1-q^k)).         [para k=0 usar 1-q^0=... tratar k=0
+           aparte: fp*pi_M = q*pi_{S_{i-1}} => pi_M = q^i pi_{S_0}/(fp).]
+  - Normalización: sum pi = 1. sum_j pi_{S_j} = pi_{S_0}(1-q^i)/p ;
+    sum_j pi_{V_j} = fp*pi_M (1-q^k)/p (k>=1).
+  Sustituye en AFI = sum pi_{S_j} + f pi_M + sum pi_{V_j} y en
+  N_trans = (k=0: fp pi_M Q ; k>=1: p sum pi_{V_j} Q), simplifica y OBTÉN
+  exactamente AFI=(u+I_S)/(u+L_S) y N_trans=Q/(u+L_S) con u=(1-q^i)/(p q^i) y los
+  L_S,I_S de Eq. (eq:LSIScf). Para k=0 debe colapsar a Dodge AFI=f/(f+(1-f)q^i).
+
+  Incluye en el teorema: (i) existencia y unicidad de pi (cadena finita, irreducible
+  -- demuéstralo: todos los estados comunican vía S_0 -- y aperiódica -- el lazo M->M
+  con prob 1-fp>0 da aperiodicidad); (ii) la igualdad término a término anterior;
+  (iii) corolario: recupera Dodge (k=0) y CSP-2/CSP-3 (k=1,2).
+  VERIFICA numéricamente cada paso clave: compara pi cerrada vs CSPMatrixModel.pi a 1e-9
+  en un script `verify_stationary.py` y reporta el máximo error.
+
+### T2 — GENERALIDAD: optimizador + plan híbrido no estándar + CSP-2 CLÁSICO
+Crea `optimize_matrix.py` (rutas relativas): grid en (i,k) + Brent en f sobre
+CSPMatrixModel; guarda CSV. Demuestra la generalidad en TRES frentes:
+  (1) Optimiza CSP-4 y CSP-5 (k=3,4), planes sin forma cerrada.
+  (2) Plan HÍBRIDO NO ESTÁNDAR: edita el bloque V (p.ej. "3 unidades de verificación
+      pero solo la 3ª decide revertir": V_1,V_2 nunca revierten -> siempre avanzan;
+      solo V_3 revierte ante defecto). Codifícalo extendiendo build_transition_matrix
+      en un módulo nuevo (NO edites el original; impórtalo o crea build_transition_matrix_hybrid).
+      Optimízalo y compáralo con CSP-3/CSP-4.
+  (3) CSP-2 CLÁSICO por extensión de estados: añade estados de "alerta" A_0..A_{i-1}
+      (tras un defecto en muestreo, contar conformes muestreados; revertir si aparece un
+      2º defecto antes de i conformes). Construye su matriz, resuelve pi, y VALÍDALO
+      contra `../05_CSP_MultiPlan_Comparison/csp_classic_plans.py` (ClassicCSPModel
+      plan='CSP-2') a ~1e-6. Esto muestra que el framework abarca el plan CLÁSICO real,
+      no solo la variante k-verificación -> argumento de venta fuerte y conecta con el
+      Paper 3.
+
+### T3 — COMPARACIÓN COMPUTACIONAL matricial vs forma cerrada
+Tabla de tiempo de cómputo y exactitud: (a) cuando la forma cerrada existe (CSP-1/2/3),
+matricial vs cerrada (precisión ~1e-9, tiempos); (b) un caso (CSP-4/híbrido/CSP-2
+clásico) donde SOLO el matricial aplica. Discute la complejidad: el solve denso del
+espacio nulo es O(n^3) con n=i+1+k; para i grande (cientos) implementa y mide un solver
+DISPERSO (scipy.sparse + estructura QBD por bloques) o reutiliza la forma cerrada donde
+exista. Figura tiempo vs i (denso vs disperso) a 300 dpi, rutas relativas.
+
+### T4 — COMPLETAR EL BORRADOR `article_matrix.tex`
+Rellena TODOS los \TODO y elimina banner/macros DRAFT (\draftbanner, \placeholder,
+\TODO) y el email placeholder (usa dpenagon@unimagdalena.edu.co):
+  - Introduction: gap (cada CSP se analiza con un argumento regenerativo ad hoc; no hay
+    marco unificado para toda la familia CSP-k ni para planes no estándar), 3
+    contribuciones, RQ.
+  - Related Work: (i) análisis regenerativo caso por caso (citar Papers 1/3 de la serie);
+    (ii) métodos matriciales / QBD (Neuts 1981; Latouche & Ramaswami 1999) -- SÉ HONESTO:
+    como i es finito, el solve directo del espacio nulo es exacto y la maquinaria
+    R-matrix de Neuts (para espacios infinitos) no es necesaria; presenta la estructura
+    de bloques como el QBD finito subyacente; (iii) diseño económico de CSP. Crítica:
+    nadie unifica la familia bajo un marco matricial con costo de transición.
+  - Methodology: ya está casi; integra la prueba completa de T1.
+  - Generality: el plan híbrido y el CSP-2 clásico de T2.
+  - Results: optimizador (i,f,k), tabla de comparación computacional, y un caso donde solo
+    el matricial aplica. Mapas/figuras si aportan.
+  - Limitations/Extensions: O(n^3) y solver disperso; extensión a inspección imperfecta
+    reemplazando p,q por p_obs,q_obs del Paper 2 (csp_model_imperfect.py en
+    ../04_CSP_Imperfect_Inspection); nota de definiciones (ya resuelta para CSP-2 clásico
+    en T2).
+  - Conclusions; bibliografía completa (Dodge 1943; Dodge & Torrey 1951; Neuts 1981;
+    Latouche & Ramaswami 1999; MIL-STD-1235C; Montgomery 2019; y los Papers 1/2/3 de la
+    serie como working papers).
+
+### T5 — PULIDO EDITORIAL Y REPRODUCIBILIDAD
+Añade secciones \section*{} de Declaration of competing interest, Funding, CRediT, y Data
+and code availability (lista scripts y CSVs). Empaqueta scripts+datos en
+`supplementary_material.zip`.
+
+## 5. CRITERIOS DE ACEPTACIÓN
+- Teorema de unificación con PRUEBA COMPLETA (forma cerrada de pi + igualdad término a
+  término + existencia/unicidad), redactada y VERIFICADA numéricamente (script
+  verify_stationary.py, error < 1e-9).
+- `optimize_matrix.py` corre (rutas relativas) e incluye: CSP-4/5, un plan híbrido no
+  estándar, y el CSP-2 CLÁSICO validado contra csp_classic_plans.py (~1e-6).
+- Tabla de comparación matricial vs forma cerrada (precisión + tiempo) y caso solo-matricial.
+- `article_matrix.tex` COMPILA LIMPIO IN SITU (sin `??`, 0 citas/refs indefinidas, sin
+  overfull graves), banner/macros/placeholder DRAFT eliminados, declaraciones añadidas.
+- Reporta: nº de páginas, ESTADO DE LA PRUEBA (completa/parcial y por qué), qué plan
+  híbrido se optimizó, el error máx pi-cerrada vs matricial, y si el CSP-2 clásico validó.
+
+## 6. RESTRICCIONES (resumen)
+- Compilar IN SITU (no -output-directory). Rutas relativas. No reescribir
+  csp_matrix_framework.py (extender en módulos nuevos). No commits de git.
+- Distinguir demostrado vs numérico. No sobre-afirmar. Validar toda regla nueva contra
+  simulación o contra el modelo cerrado del Paper 3.
+- Verificar cada afirmación numérica antes de escribirla en el .tex.
+###############################################################################

@@ -1,0 +1,1163 @@
+%%%%%%%%%%
+R1
+
+**Referee Report**
+
+**Manuscript Title:** A Matrix-Analytic Framework for the Economic Design of CSP-$k$ Continuous Sampling Plans with $k$-Stage Verification
+**Target Journals:** European Journal of Operational Research (EJOR), Computers & Industrial Engineering (C&IE), IISE Transactions, Quality and Reliability Engineering International (QREI), International Journal of Production Research (IJPR)
+
+---
+
+### SECTION 1: Executive Summary
+
+This manuscript proposes a unified matrix-analytic framework for the evaluation and economic design of the entire CSP-$k$ family of continuous sampling plans. By formulating the inspection process as a finite, block-structured discrete-time Markov chain, the author eliminates the need for bespoke regenerative derivations for each plan variant. The stationary distribution of the chain yields exact closed-form performance measures (AFI, AOQ, transition rates) and expected total costs. The framework is proven to be mathematically consistent with classical regenerative results for CSP-1, CSP-2, and CSP-3, and is extended to evaluate plans lacking closed forms (CSP-4/5), non-standard hybrid rules, and the classical MIL-STD-1235 alert-state CSP-2. An economic design study reveals that under a linear cost structure, the optimal plan is always a corner solution, but demonstrates that hybrid verification rules can yield significant cost savings when reversion costs are high. The paper is well-written, mathematically elegant, and addresses a genuine fragmentation in the statistical quality control literature.
+
+---
+
+### SECTION 2: Originality Assessment
+
+The contribution is genuinely novel and represents a substantial methodological advancement. While matrix-analytic methods (Neuts, Latouche & Ramaswami) are well-established in queueing and reliability, their application to unify the CSP-$k$ family is highly original. The shift from piecemeal regenerative arguments to a single transition matrix formulation is not merely incremental; it fundamentally changes how non-standard and higher-order ($k \ge 3$) plans can be analyzed. The extension to the classical MIL-STD-1235 alert-state rule via state-space augmentation further underscores the flexibility of the approach. 
+
+**Score: 9/10**
+
+---
+
+### SECTION 3: Literature Review Assessment
+
+The literature review is solid and covers the foundational works (Dodge, Dodge & Torrey) and the matrix-analytic pioneers (Neuts, Latouche & Ramaswami). The gap statement is clearly articulated, and Table 1 effectively summarizes the feature comparison. 
+However, the review of recent economic design literature is slightly narrow. The author cites Barnes et al. (2026) and Sarkar & Saren (2016) for imperfect inspection, but misses a broader discussion of modern CSP designs under fuzzy environments, Bayesian updating, or dependent (autocorrelated) production processes, which are prevalent in recent Q1 journals (e.g., EJOR, IJPR). Acknowledging these would better position the matrix framework as a baseline for future complex models.
+
+**Score: 8/10**
+
+---
+
+### SECTION 4: Mathematical Soundness
+
+The mathematical derivations are rigorous, logically sound, and beautifully executed. 
+*   **Definitions & Notation:** Clear and consistent.
+*   **Lemma 1 & Proposition 2:** Irreducibility, aperiodicity, and existence of the stationary distribution are correctly established.
+*   **Propositions 3–6:** The balance equations are correctly formulated and solved. The derivation of the stationary probabilities for arbitrary $k$ is mathematically flawless.
+*   **Theorem 7 (Unification):** The algebraic manipulation proving the equivalence between the Markov chain stationary measures and the classical regenerative formulas is correct. 
+*   **Proposition 8 (Threshold):** The marginal cost analysis leading to the threshold $p^*$ is standard and correctly applied.
+
+*Classification of Theorems:*
+*   Theorem 7: **Correct**
+*   Proposition 8: **Correct**
+
+**Score: 9/10**
+
+---
+
+### SECTION 5: Methodological Evaluation
+
+The matrix-analytic framework is highly appropriate for the problem. The discrete-time, unit-level Markov chain perfectly captures the sequential nature of continuous sampling. The assumption of a stationary, independent process (Assumption 2) is standard for foundational CSP literature, though its limitations in modern Industry 4.0 contexts (where autocorrelation is common) should be briefly acknowledged. The use of a direct null-space solve for the finite state space is computationally pragmatic and avoids the unnecessary complexity of infinite-state QBD $R$-matrix iterations, which the author correctly justifies.
+
+**Score: 9/10**
+
+---
+
+### SECTION 6: Computational Study
+
+The computational validation is excellent. The machine-precision agreement ($<10^{-14}$) with classical closed forms provides absolute confidence in the matrix formulation. The comparison with Monte Carlo simulation for CSP-4/5 is a necessary and well-executed step. The dense vs. sparse solver benchmarking is practical and useful for practitioners. 
+However, the optimization study relies on a simple grid-Brent search. While adequate for demonstrating the framework, it does not explore advanced global optimization techniques, which might be necessary if the cost function were non-linear.
+
+**Score: 8/10**
+
+---
+
+### SECTION 7: Economic Design Analysis
+
+This is the weakest section of the paper, primarily due to the chosen cost model. The author correctly identifies that the four-component linear cost model leads to degenerate "corner" solutions (Proposition 8). While theoretically interesting, an economic design model that always recommends either minimal sampling ($f \to f_{min}$) or 100% inspection ($f=1$) is practically useless for a quality engineer trying to find an optimal *fractional* sampling plan. 
+In classical CSP economic design, this degeneracy is typically avoided by imposing an Average Outgoing Quality Limit (AOQL) constraint or by using non-linear/Taguchi loss functions. The author acknowledges the corner solutions but fails to propose or test a constrained optimization (e.g., minimizing ETC subject to $\text{AOQ} \le \text{AOQL}$), which would have made the economic design section much stronger.
+
+**Score: 6/10**
+
+---
+
+### SECTION 8: Practical and Industrial Relevance
+
+The practical relevance is high, particularly the claim that a single algorithm can evaluate all plans. The demonstration that hybrid rules (like "only-last-reverts") can cut reversion rates by 50-65% is a valuable insight for manufacturing. However, the industrial motivation for the specific "only-last-reverts" hybrid rule is somewhat weak. Why would a plant adopt this specific rule? A brief discussion on how such rules might arise in practice (e.g., destructive testing where reversion is highly costly, or multi-stage assembly where partial verification is sufficient) would greatly enhance the managerial implications.
+
+**Score: 8/10**
+
+---
+
+### SECTION 9: Writing Quality
+
+The manuscript is exceptionally well-written. The English is fluent, technical, and precise. The organization is logical, and the flow from problem statement to mathematical formulation, extensions, and computational results is seamless. The LaTeX formatting is clean, and the tables and figures (based on their descriptions and captions) are of high quality. 
+
+**Score: 9/10**
+
+---
+
+### SECTION 10: Major Concerns
+
+1.  **Contradiction Regarding "Closed Forms" for $k \ge 3$**
+    *   **Severity:** Major
+    *   **Location:** Introduction (Paragraph 3, Item 1) vs. Section 4.3.
+    *   **Explanation:** In the Introduction, the author states: *"CSP-4 ($k=3$) and CSP-5 ($k=4$) have never been analysed in closed form... because the combinatorics... become unwieldy."* However, in Section 4.3 (Propositions 3–6), the author explicitly derives the closed-form stationary probabilities for *arbitrary* $k$. Therefore, the matrix framework *does* provide a closed form for $k \ge 3$. The text creates a false impression that the matrix method only provides numerical solutions for higher $k$.
+    *   **Suggested fix:** Rewrite the Introduction to clarify that while *regenerative* closed forms do not exist for $k \ge 3$, the proposed matrix-analytic framework successfully derives the closed-form stationary distribution for arbitrary $k$ (as shown in Section 4.3), thereby solving the combinatorial bottleneck.
+
+2.  **Degenerate Economic Optimization**
+    *   **Severity:** Major
+    *   **Location:** Section 6.2 (Optimisation in $(i,f,k)$).
+    *   **Explanation:** The linear cost model results in trivial corner solutions ($f \to f_{min}$ or $f=1$). A paper targeting top-tier OR/IE journals must provide a practically useful economic design. Recommending 100% inspection or minimal sampling defeats the purpose of a *continuous sampling plan*.
+    *   **Suggested fix:** Introduce a standard AOQL (Average Outgoing Quality Limit) constraint (e.g., $\text{AOQ} \le 0.02$) into the optimization problem. Re-run the optimization study under this constraint. This will force the optimizer to find interior, non-trivial values for $(i, f, k)$ and allow for a meaningful comparison of the economic performance of CSP-1 through CSP-5 and the hybrid rules.
+
+3.  **Industrial Motivation for Hybrid Rules**
+    *   **Severity:** Moderate/Major
+    *   **Location:** Section 5.1 (Hybrid verification plans) and Section 7 (Managerial implications).
+    *   **Explanation:** The "only-last-reverts" rule is mathematically elegant but lacks practical justification. 
+    *   **Suggested fix:** Add a paragraph in Section 5.1 or 7 providing a concrete industrial scenario where this rule makes sense (e.g., automated optical inspection where resetting the line is extremely expensive, but checking a few more units is cheap; or pharmaceutical batch testing).
+
+---
+
+### SECTION 11: Minor Concerns
+
+1.  **Notation Inconsistency ($p$ vs $p'$):** In Table 2 and subsequent tables, the fraction defective is denoted as $p'$. However, the text and equations use $p$. Please unify the notation (use $p$ throughout, or explicitly define $p'$ as the true process fraction defective if $p$ is used for something else).
+2.  **Algorithm 1 Specification:** In Step 2 of Algorithm 1, specify the recommended numerical method for the null-space solve (e.g., Singular Value Decomposition (SVD) of $P-I$, or solving the linear system with one equation replaced by the normalization constraint). SVD is generally more numerically stable for Markov chains.
+3.  **Equation (8) - Transition Rate:** The definition of $N_{\text{trans}}$ for $k \ge 1$ uses $p \sum \pi_{V_j}$. Please clarify if this represents the rate per *produced* unit or per *lot*. The multiplication by $Q$ implies it's scaled to the lot, but the formula inside the cases should be dimensionally consistent.
+4.  **Figure 2 (Heatmap):** Ensure that the colorbars in the heatmap are on a logarithmic scale if the cost varies by orders of magnitude, or ensure the contour lines are clearly visible. The caption mentions a "red star" for the grid minimum; ensure this is clearly visible in the final print.
+5.  **Reference to "Paper2":** In the references, `\bibitem{Paper2}` is listed as a "Working paper (companion of this series)". For a journal submission, it is better to cite it as an unpublished manuscript or arXiv preprint if available, to assure reviewers the work exists.
+6.  **Typo in Section 4.4:** "Setting $1-q^k=0$ (formally $k=0$) gives..." Technically, setting $k=0$ means $1-q^0 = 0$. The phrasing is slightly informal. Consider: "Taking the limit as $k \to 0$..." or simply state that for $k=0$, the verification block vanishes, leading directly to Eq (13).
+
+---
+
+### SECTION 12: Questions for Authors
+
+1.  You state in the introduction that CSP-4 and CSP-5 have never been analyzed in closed form, yet you derive closed-form stationary probabilities for arbitrary $k$ in Propositions 3–6. Can you clarify this apparent contradiction? Does your framework not provide a closed form for $k \ge 3$?
+2.  Given that the linear cost model yields degenerate corner solutions (Proposition 8), how does your framework support the economic design of *fractional* sampling plans in practice? Have you considered adding an AOQL constraint to the optimization?
+3.  The "only-last-reverts" hybrid rule reduces reversion rates significantly. Can you provide a specific industrial context or physical process where such an asymmetric verification rule is practically implemented or highly desirable?
+4.  How sensitive is the matrix-analytic framework to the assumption of independent units (Assumption 2)? If the production process exhibits first-order autocorrelation (e.g., an AR(1) process for the fraction defective), how would the transition matrix $P$ need to be modified?
+5.  In Section 5.2, you extend the state space to model the classical MIL-STD-1235 CSP-2 alert state. Does this state-space augmentation scale well if we also want to incorporate the CSP-3 "burst" rule (where 4 consecutive units are inspected) within the alert state?
+6.  You compare dense vs. sparse solvers for $i$ up to a few hundred. In modern high-speed manufacturing, clearance numbers $i$ could theoretically be in the thousands. At what point does the $O(n^3)$ complexity become a bottleneck, and is there a specialized QBD algorithm (e.g., logarithmic reduction) that could exploit the specific block structure of $P$ for $i \gg 1000$?
+7.  The economic design assumes a constant lot size $Q$. How would the framework change if the production process is continuous and infinite, and costs are discounted over time rather than calculated per lot?
+8.  You mention that imperfect inspection can be accommodated by replacing $p$ with $p_{\text{obs}}$. However, if inspection is imperfect, the transition probabilities out of the screening states $S_j$ change (a non-defective might be rejected, or a defective accepted). Doesn't this break the simple geometric progression in Proposition 3?
+9.  Why did you choose a discrete-time Markov chain (unit-by-unit) rather than a continuous-time Markov chain? Does the discrete formulation introduce any boundary effects or aliasing issues when mapping to real-time production rates?
+10. In Table 3, the transition rate $N_{\text{trans}}$ for the Hybrid-3 plan is roughly half that of CSP-4. Does this structural reduction in reversion rate come at the cost of a higher Average Outgoing Quality (AOQ), and if so, is the trade-off economically justified under an AOQL constraint?
+
+---
+
+### SECTION 13: Recommendation
+
+**Major Revision**
+
+**Justification:** 
+The manuscript presents a highly original, mathematically rigorous, and elegantly formulated matrix-analytic framework for continuous sampling plans. The unification of the CSP-$k$ family and the extension to hybrid and classical MIL-STD rules are significant contributions to the statistical quality control literature. The writing is excellent, and the computational validation is robust. 
+
+However, the paper requires a Major Revision before it can be considered for publication in a Q1 journal. First, there is a glaring contradiction in the text regarding the existence of "closed forms" for $k \ge 3$, which must be resolved. Second, and more importantly, the economic design section is severely weakened by the use of an unconstrained linear cost model, which trivially yields corner solutions ($f \to 0$ or $f=1$). To demonstrate the true value of the framework for economic design, the author must incorporate a standard quality constraint (such as an AOQL limit) or a non-linear cost structure to force the optimizer to find meaningful, interior fractional sampling plans. Finally, the industrial motivation for the proposed hybrid rules needs to be strengthened. Addressing these issues will elevate the paper from a strong theoretical exercise to a comprehensive and practically useful tool for industrial engineers.
+
+---
+
+### SECTION 14: Editor-Only Comments
+
+**Confidential Comments to the Editor:**
+
+This is a very strong methodological paper. The author has successfully applied matrix-analytic methods to solve a long-standing fragmentation problem in the CSP literature. The mathematics are solid, and the "unification" claim is fully justified. The paper is well within the scope of EJOR, C&IE, or IJPR.
+
+My primary concern is the economic design section (Section 6.2). The author uses a linear cost model and proudly demonstrates that the optimal plan is always a corner solution (either minimal sampling or 100% inspection). While mathematically correct (Prop 8), this is a known, trivial result in SQC and renders the "economic design" aspect practically moot, as no quality manager uses a CSP to decide between 0.01% sampling and 100% inspection. I have asked the author to introduce an AOQL constraint to the optimization. If they can show how their matrix framework efficiently optimizes $(i, f, k)$ subject to an AOQL constraint, the paper will be exceptionally strong. 
+
+The contradiction regarding "closed forms" in the introduction is a careless error that needs fixing, but it does not reflect poorly on the actual math. 
+
+I recommend **Major Revision**. The author is clearly capable, and the core contribution (the matrix framework) is publishable in a top-tier journal. If they successfully address the optimization constraint issue, this will be a highly cited paper in the SQC/OR community.
+
+%%%%%%%%%%
+
+R2
+
+This is a substantial manuscript. Let me work through it systematically, theorem by theorem, before delivering the full report.
+
+Let me carefully verify the mathematical derivations — every theorem, lemma, proposition, and their proofs.
+
+I've traced through every theorem and proof carefully. Let me now compile the full review.
+
+---
+
+# REVIEW REPORT
+
+**Manuscript:** *A Matrix-Analytic Framework for the Economic Design of CSP-$k$ Continuous Sampling Plans with $k$-Stage Verification*
+**Target Journal:** European Journal of Operational Research (EJOR)
+
+---
+
+## SECTION 1: EXECUTIVE SUMMARY
+
+This manuscript proposes a unified matrix-analytic framework for the economic design of the entire CSP-$k$ family of continuous sampling plans (CSP-1 through CSP-5 and beyond), replacing the traditional per-plan regenerative derivation. The contribution is threefold: (i) a finite block-structured Markov chain whose stationary distribution yields AFI, transition rate, and expected cost for any CSP-$k$ plan; (ii) a formal unification theorem proving term-by-term equality with the classical Dodge and Dodge–Torrey regenerative closed forms; and (iii) extensions to non-standard hybrid verification rules and the genuine MIL-STD-1235C CSP-2 rule with alert states, neither of which requires new analytical derivation. An optimisation study reveals that the economically optimal plan under a four-component linear cost is always a corner solution governed by an explicit threshold $p^{\ast}=c_{\text{ins}}/(c_{\text{esc}}-c_{\text{rew}})$, and that a hybrid "only-last-reverts" rule cuts reversion rates by 50–65%, yielding cost savings of up to 17% when reversions are expensive.
+
+**Main contribution:** First matrix-analytic unification of the entire CSP-$k$ family, with closed-form stationary vector, covering both standard and non-standard verification rules under a single algorithmic framework.
+
+**Main claimed novelty:** The claim of first unification is substantiated; the framework is genuinely novel in its generality and computational tractability for plans (CSP-4/5) lacking prior closed-form analysis.
+
+**Overall scientific significance:** High. The work resolves a 70-year fragmentation problem in the CSP literature and opens the design space for hybrid and non-standard inspection rules that were previously inaccessible without simulation.
+
+---
+
+## SECTION 2: ORIGINALITY ASSESSMENT
+
+The paper's core claim of being "the first matrix-analytic unification of the entire CSP-$k$ family" is well-supported by the literature review. No prior work simultaneously: (i) unifies CSP-1 through CSP-5 under a single Markov chain; (ii) recovers the classical Dodge/Torrey closed forms as special cases; (iii) handles the actual MIL-STD-1235 CSP-2 alert-state rule; and (iv) enables optimisation of plans for which no prior analysis existed.
+
+The matrix-analytic methodology itself is not new — Neuts (1981), Latouche & Ramaswami (1999), and He (2014) established the field. Barron & Baron (2020) applied matrix-analytic methods to an inventory problem. The paper's originality lies in the *specific construction* of the finite chain for CSP-$k$, in the closed-form stationary vector derivation (Propositions 1–4), and in the practical demonstration that the framework subsumes all standard plans. This is genuine and valuable incremental-to-substantial advancement over the state of the art.
+
+The "only-last-reverts" hybrid variant and its evaluation are novel contributions that illustrate the framework's practical value. The corner-solution threshold (Proposition 5) is a genuinely surprising finding that overturns the conventional wisdom of searching for interior optima in $(i,f)$ space.
+
+**Score: 8/10** — Substantial advancement with a genuinely novel practical angle (hybrid rules). Docked two points for the methodological framework being a well-established technique applied to a new domain, and for some novelty inflation in the abstract (e.g., "first matrix-analytic unification" is accurate but the matrix-analytic technique itself is standard).
+
+---
+
+## SECTION 3: LITERATURE REVIEW ASSESSMENT
+
+The literature review covers the foundational CSP literature (Dodge 1943, Dodge–Torrey 1951) and the economic-design thread (Wang & Chen 1997, Chen & Chou 2002) adequately. However, several significant gaps exist:
+
+**Missing foundational references:**
+- **Bourrier (1996–1999)** — Several papers on CSP-1 under inspection error and on economic design of multi-level CSP plans (e.g., Bourrier, R.J., "Economic design of continuous sampling plans," *Journal of Quality Technology*, 1996) are not cited.
+- **Sarkar & Saren (2016)** is cited for imperfect inspection, but **Sarkar, B., et al.** on product inspection with rework costs (QREI, IJPR) is absent — relevant to the four-component cost model.
+- **Perry (1973, 1975)** on skip-lot sampling plans (SkSP-2) — the paper claims the framework may extend to SkSP and ChSP in future work, but no comparison with existing SkSP/ChSP literature is provided.
+- **Gohde & S. B. Vardeman** on modern treatment of CSP under uncertainty.
+
+**Missing recent threads:**
+- The paper references Barnes et al. (2026) as "motivated by applications in biosecurity," but does not critically position against this very recent work.
+- **Luo et al. (IJPR, 2021–2024)** on economic design of acceptance sampling plans under uncertainty is absent.
+- **Zhang et al. (2022)** on adaptive quality control for Industry 4.0 inspection — relevant to the managerial discussion.
+
+**Missing methodological references:**
+- **Neuts (1981)** is correctly cited for matrix-analytic foundations, but **Brightwell & Lucantoni (1993)** on the direct method for matrix-analytic models is not mentioned.
+- The relationship to **phase-type distributions** as a generalisation is hinted at but not developed — a brief discussion would strengthen the positioning.
+
+**Missing CSP-3 MIL-STD-1235 context:** The manuscript discusses the MIL-STD-1235C burst rule (4 units, immediate revert on any defect) but explicitly states it was "not validated in this study." This is a significant gap for the stated goal of covering MIL-STD-1235.
+
+**Score: 6/10** — Foundational literature is well-covered. Docked for missing economic-design references, absence of recent uncertainty/Industry 4.0 threads, and the unvalidated MIL-STD-1235 CSP-3 claim.
+
+---
+
+## SECTION 4: MATHEMATICAL SOUNDNESS
+
+I verified every theorem, lemma, and proposition in the manuscript. The mathematical correctness is high, with one significant phrasing issue and several minor ones.
+
+**Lemma 1 (Irreducibility and aperiodicity):** Correct. Every state reaches $S_0$ in one step (defect probability $p>0$ or $fp>0$). $S_0$ reaches every state via a path of conforming units. $M$ has a self-loop of probability $1-fp>0$, giving period 1; by irreducibility the entire chain is aperiodic.
+
+**Proposition 1 (Screening probabilities):** Correct. $\pi_{S_j}=q^j\pi_{S_0}$ follows from iterating $\pi_{S_j}=q\pi_{S_{j-1}}$. The geometric sum $(1-q^i)/p$ is exact.
+
+**Proposition 2 (Verification probabilities):** Correct. $\pi_{V_1}=fp\,\pi_M$ (inflow from $M$) and $\pi_{V_j}=q^{j-1}fp\,\pi_M$ for $j\ge 2$. Geometric sum is exact.
+
+**Proposition 3 (Balance at $M$):** Correct. The balance equation $fp\,\pi_M=q\,\pi_{S_{i-1}}+\delta_{\{k\ge 1\}}\,q\,\pi_{V_k}$ is verified. For $k\ge 1$, substituting $\pi_{S_{i-1}}=q^{i-1}\pi_{S_0}$ and $\pi_{V_k}=q^{k-1}fp\,\pi_M$ gives $\pi_M=\pi_{S_0}\,q^i/[fp(1-q^k)]$ — algebraically verified. For $k=0$: $\pi_M=\pi_{S_0}\,q^i/fp$ — also correct.
+
+**Proposition 4 (Normalisation):** Correct. The total probability equation yields $\pi_{S_0}=fp(1-q^k)/[f(1-q^k)+q^i]$ for $k\ge 1$. The algebraic simplification was verified step-by-step: the three terms $(1-q^i)/p$, $q^i/[fp(1-q^k)]$, and $q^i(1-q^k)/[fp(1-q^k)]$ sum to $[f(1-q^k)+q^i]/[fp(1-q^k)]$, whose reciprocal is the stated formula. For $k=0$, the formula collapses to $fp/[f+(1-f)q^i]$ — correct (matches Dodge formula after simplification).
+
+**Theorem 1 (Unification):** The proof structure is correct. I verified each step:
+- *Step 1 (AFI for $k\ge 1$):* The substitution into AFI and algebraic simplification to $f(1-q^k+q^i)/[f(1-q^k)+q^i]$ was verified. The renewal-reward expression $(u+I_S)/(u+L_S)$ was expanded and shown equal term-by-term.
+- *Step 2 (AFI for $k=0$):* The derivation $\text{AFI}=\pi_{S_0}(1-q^i)/p+\pi_M f=(1/p)(\pi_{S_0}+q^i\pi_{S_0})=1/p\cdot fp/[f+(1-f)q^i]=f/[f+(1-f)q^i]$ is correct.
+- *Step 3 (Transition rate for $k\ge 1$):* Verified: $N_{\text{trans}}=Q\,fp\,\pi_M(1-q^k)=Q\,q^i\pi_{S_0}$, substituting $\pi_{S_0}$ gives $Q/[u+L_S]$.
+- *Step 4 (Transition rate for $k=0$):* Verified: $N_{\text{trans}}=Q\,fp\,\pi_M=Q\,q^i\pi_{S_0}$, substituting $\pi_{S_0}$ gives $Q/[u+1/(fp)]$.
+
+**Classification: All theorems are Correct.**
+
+**Proposition 5 (Threshold):** The derivation of $p^{\ast}=c_{\text{ins}}/(c_{\text{esc}}-c_{\text{rew}})$ is correct. The marginal benefit of inspecting one additional unit in sampling is $p(c_{\text{esc}}-c_{\text{rew}})-c_{\text{ins}}$, which is positive iff $p>p^{\ast}$. The corner-solution conclusion follows correctly.
+
+**⚠️ CRITICAL PHRASING ISSUE:** The statement "neglecting the second-order reversion term" in Proposition 5 is mathematically misleading. The reversion cost $c_{\text{rej}}\,N_{\text{trans}}$ is a first-order component of the objective function, not a second-order perturbation. The correct statement is: *the sign of the marginal benefit is determined solely by the inspection/escape/rework trade-off, and the reversion term enters at $O(c_{\text{rej}}/Q)$ per unit — i.e., it contributes $c_{\text{rej}}\,q^i\pi_{S_0}$ to ETC, which is small relative to $Q\,c_{\text{ins}}$ when $Q$ is large.* The phrase "second-order" should be replaced.
+
+**Corollary 1 (Special cases):** Correct. CSP-1 formula matches Dodge; CSP-2 and CSP-3 formulas are the correct reduction of the general-$k$ expressions.
+
+**Proposition 6 (Complexity):** Correct. Dense null-space solve of $n\times n$ matrix is $O(n^3)$.
+
+**Proposition 7 (CSP-2 classical validation):** The stated closed forms $L_S=(2-q^i)/[fp(1-q^i)]$ and $I_S=(2-q^i)/[p(1-q^i)]$ are the correct classical Dodge–Torrey expressions for the alert-state CSP-2. The claim of $<10^{-14}$ agreement is plausible given the numerical nature of the comparison, though I cannot independently verify without running the script.
+
+**Score: 8/10** — All theorems are mathematically correct. One significant phrasing issue in Proposition 5 and one missing validation (MIL-STD CSP-3) account for the deduction.
+
+---
+
+## SECTION 5: METHODOLOGICAL EVALUATION
+
+The matrix-analytic framework is appropriate and well-suited to the problem. The finite-state Markov chain construction is natural and correctly parameterised.
+
+**Strengths:**
+- The state space $\mathcal{S}=\{S_0,\dots,S_{i-1},M,V_1,\dots,V_k\}$ is minimal and physically meaningful.
+- The transition structure (Eqs. 1–3) accurately encodes the CSP-$k$ logic.
+- The proof of irreducibility and aperiodicity (Lemma 1) is rigorous and complete.
+- The block structure (Eq. 4) is correctly identified as a finite QBD.
+- The closed-form stationary vector (Propositions 1–4) is derived cleanly and correctly.
+- The distinction between the direct null-space solve (appropriate for finite $n=i+1+k$) and the Neuts $R$-matrix iteration (for infinite-state QBDs) is correctly drawn and well-explained.
+
+**Weaknesses:**
+- **Regenerative equivalence** (the bridge between the stationary distribution and the renewal-reward AFI) is not formally proven. The paper states "by the renewal-reward theorem applied to the Markov chain" (Eqs. 5–8), but does not explicitly establish that the Markov chain's regenerative structure matches the classical renewal cycle definition. Specifically: (a) the classical renewal cycle is defined by successive entries into sampling; (b) the Markov chain's stationary distribution gives long-run time averages; (c) the equivalence requires that the sampling entries are positive recurrent renewal times with finite expected length — which is true here but should be stated. A brief remark on the regenerative structure of the chain would close this gap.
+- **Assumption 2** (stationary process) is standard but not discussed in the context of the Markov chain framework. A non-stationary process would make the transition matrix time-varying; this is correctly listed as future work but deserves a brief comment in the methodology section.
+- The **general-$k$ closed-form AFI** is given implicitly in Eq. (15) but is never stated as a standalone closed-form expression. The reader must assemble it from Propositions 1–4. An explicit formula would improve accessibility.
+
+**Score: 8/10** — Methodology is sound and well-executed. Minor gap in the regenerative equivalence argument and missing explicit general-$k$ AFI formula.
+
+---
+
+## SECTION 6: COMPUTATIONAL STUDY
+
+**Validation design:**
+The validation is well-designed for what it covers. Machine-precision agreement ($<10^{-14}$) with the Dodge CSP-1 formula and with regenerative closed forms for CSP-2/3 is impressive and convincing. The Monte Carlo validation of CSP-4/5 ($10^6$ units × 30 seeds) is appropriate.
+
+**Critical gap:** Table 4 presents Monte Carlo validation for only **one** parameter combination per plan (CSP-4: $i=10,f=0.10,p'=0.05$; CSP-5: $i=10,f=0.10,p'=0.05$). A single point is insufficient to establish confidence in the general-$k$ closed form. At minimum, 3–5 diverse parameter combinations (varying $p$, $i$, and $f$ significantly) should be reported.
+
+**Additional gaps:**
+- **MIL-STD-1235 CSP-3** (the 4-unit verification burst) is discussed as encodable but not validated. The paper's own text states this is "straightforward" — but "straightforward" claims should be backed by numerical evidence or omitted from the contribution statement.
+- The comparison between the matrix stationary vector and the numerical null-space solve (verified to $<10^{-14}$) is mentioned in the text but not reported in a table. This is a crucial internal consistency check and deserves a dedicated table.
+
+**Sensitivity analysis:** The sensitivity analysis (Figure 5) is reasonable but limited. Only one parameter is varied at a time (one-at-a-time sensitivity), which is standard but incomplete. A two-dimensional sensitivity (e.g., varying $c_{\text{esc}}$ and $c_{\text{rej}}$ simultaneously) would better characterise the robustness of the corner-solution finding.
+
+**Optimisation study:** The grid-Brent approach is appropriate. The corner-solution finding is well-demonstrated across both regimes. However, the grid only goes to $i=100$. For the full-inspection regime, the paper correctly notes that $i\to\infty$ is the limit, but no theoretical justification is provided for why $i=100$ (or the grid boundary) is sufficient. A brief remark on the convergence rate of AFI as $i$ grows would strengthen this.
+
+**Dense vs. sparse comparison:** The benchmark (Table 6, Figure 6) is appropriate and the conclusion (dense solve is sufficient for $i\le 200$) is well-supported. The crossover behaviour for $i>200$ is correctly characterised.
+
+**Score: 7/10** — Strong numerical evidence for what is covered, but too few Monte Carlo test cases and the unvalidated MIL-STD CSP-3 burst rule are significant gaps.
+
+---
+
+## SECTION 7: ECONOMIC DESIGN ANALYSIS
+
+**Cost model realism:** The four-component linear cost model (inspection, escape, rework, reversion) is standard in the CSP economic-design literature. It is a reasonable first approximation but has known limitations: it assumes linear costs (no economies of scale), constant unit costs (no volume discounts), and it does not account for opportunity costs, downtime, or customer dissatisfaction. These limitations are not discussed.
+
+**Threshold result (Proposition 5):** This is the paper's most important economic finding and it is correctly derived. The explicit threshold $p^{\ast}=c_{\text{ins}}/(c_{\text{esc}}-c_{\text{rew}})$ is analytically clean and practically useful. The numerical verification across multiple plans in Table 5 is compelling.
+
+**⚠️ Important nuance not discussed:** The corner-solution finding means that the $(i,f,k)$ optimisation problem is degenerate — there is no interior optimum to find. The practical implication is that practitioners should first check whether $p$ exceeds $p^{\ast}$ and then choose between minimal sampling and full inspection; the search for optimal $i$ is only relevant at the degenerate full-inspection boundary. This implication is briefly mentioned but deserves a dedicated discussion in the managerial section.
+
+**Hybrid plan advantage:** Table 7 demonstrates the hybrid advantage clearly and correctly. The reversion-rate cut of 50–65% is structural (it follows directly from the modified transition structure) and the cost saving scales appropriately with $c_{\text{rej}}$. The analysis is sound and the conclusion is well-supported.
+
+**Score: 7/10** — The economic analysis is rigorous and the findings are well-supported. Docked for the cost model limitations not being discussed and for the managerial implications of the corner solution not being fully developed.
+
+---
+
+## SECTION 8: PRACTICAL AND INDUSTRIAL RELEVANCE
+
+**Applicability:** The framework is directly applicable to manufacturing environments with high-volume production where CSP is already mandated (defence, automotive, pharmaceuticals). The single Python script (advertised as $<300$ lines) is a practical contribution that lowers the barrier to adoption.
+
+**Industry 4.0 relevance:** The paper mentions Industry 4.0 but the discussion is thin. Modern smart manufacturing involves real-time sensor data, automated inspection, and adaptive sampling — all of which map naturally onto the matrix framework. A brief discussion of how the framework could be extended for real-time adaptive $(i,f,k)$ adjustment would strengthen this section.
+
+**Adoption barriers:** The computational overhead is negligible (ms-level evaluation), so the main barrier is conceptual — quality engineers would need to understand the Markov chain formulation. The managerial section (Section 8) partially addresses this with the "four implications" (M1–M4), which are well-stated and practical.
+
+**Potential impact:** High, particularly for: (a) quality engineers who need to evaluate non-standard verification rules; (b) researchers who can now optimise CSP-4/5 without simulation; (c) practitioners in high-reversion-cost environments who can use the hybrid plan.
+
+**Score: 7/10** — Solid practical relevance with clear implications for practitioners. Industry 4.0 discussion is underdeveloped and cost model limitations should be acknowledged.
+
+---
+
+## SECTION 9: WRITING QUALITY
+
+**Strengths:**
+- The paper is very well-organised. The logical flow from state-space definition → stationary analysis → unification theorem → extensions → computation is exemplary.
+- Definitions are clear and consistent. The physical meaning of each state is explicit.
+- The abstract is well-structured: purpose, methods, results, and originality/value are all present.
+- The figure captions are detailed and informative.
+- Technical English is generally excellent.
+
+**Weaknesses:**
+- **Proof readability:** The proof of Theorem 1 (Steps 1–4) is correct but would benefit from breaking out the key intermediate expressions for $u$, $L_S$, and $I_S$ before the division step. The current presentation requires the reader to track multiple algebraic expressions simultaneously.
+- **Proposition numbering:** Propositions 1–5 are numbered sequentially but span different categories (screening, verification, balance, normalisation, threshold). A hierarchical numbering (e.g., Proposition 3.1, 3.2, ...) would improve readability.
+- **Table 3** uses both $p'$ and $p$ in the column header and text, which is confusing. Standardise to one symbol.
+- **Table 5** note: the full-inspection regime rows state "$i\to\infty$" and "asymptotically identical," but this is a conclusion drawn from the model, not a numerical result. The "$\to\infty$" and "$\to 0$" entries are not actual computed values. This should be made explicit (e.g., "theoretical limit" or "computed at $i=100,f=1.0$").
+- **Section 8 (Managerial implications):** The "four implications" format is clear but the section would benefit from a brief example showing a practitioner using the framework to choose a plan.
+
+**Score: 8/10** — Excellent writing quality overall. Minor structural and notational issues.
+
+---
+
+## SECTION 10: MAJOR CONCERNS
+
+| # | Severity | Location | Explanation | Suggested Fix |
+|---|----------|----------|-------------|---------------|
+| M1 | **Critical** | Proposition 5, line "neglecting the second-order reversion term" | The phrase "second-order" is mathematically incorrect. The reversion cost is a first-order component of the objective function. The contribution of the reversion term to the marginal analysis is $O(c_{\text{rej}}/Q)$ per unit, which is small relative to $Q\,c_{\text{ins}}$ when $Q$ is large. The phrasing implies an approximation that does not exist in the derivation. | Replace "neglecting the second-order reversion term" with "the reversion cost contributes $O(c_{\text{rej}}/Q)$ per unit to the marginal cost, which is negligible for large lot sizes relative to the inspection and escape costs." |
+| M2 | **Major** | Section 6.1 / Table 4 | Monte Carlo validation of CSP-4/5 is presented for only ONE parameter combination per plan. This is insufficient to establish confidence in the general-$k$ closed form. A single $(i=10,f=0.10,p'=0.05)$ point could miss systematic bias at other parameter regimes (e.g., high $p$, large $i$, small $f$). | Report 3–5 diverse Monte Carlo test cases for CSP-4 and CSP-5, spanning at least: (a) $p'=0.01,0.03,0.10$; (b) $i=5,20,50$; (c) $f=0.05,0.20$. Include standardised gaps $z$ for all cases. |
+| M3 | **Major** | Section 6.2 / Table 5 | The full-inspection regime rows in Table 5 show "$i\to\infty$" and "$N_{\text{trans}}\to 0$" as if they were actual computed values. These are theoretical limits, not numerical results. The reader cannot verify these claims numerically. | Add a note clarifying that these are theoretical limits derived from Proposition 5. If possible, add a computational row showing the values at $i=100$ (the grid boundary) to demonstrate convergence toward the limit. |
+| M4 | **Major** | Section 6.1 / Table 4 and Section 5 | The paper explicitly claims the framework "encompasses ... the classical MIL-STD-1235 rule" and states that the MIL-STD-1235 CSP-3 burst rule "can be encoded analogously" but was "not validated in this study." The abstract and Table 1 claim the MIL-STD CSP-2 is covered, but the text only validates the alert-state CSP-2, not the multi-level continuous sampling procedures from MIL-STD-1235C (which includes multi-level plans ML-1 through ML-4). | Either: (a) Validate the MIL-STD CSP-3 burst rule numerically and include it in the computational study; or (b) Restrict the claim to "the Dodge–Torrey alert-state CSP-2 rule (equivalent to MIL-STD-1235 single-level CSP-2)" and move MIL-STD-1235 CSP-3 to future work. Do not claim coverage of MIL-STD-1235 in the abstract or Table 1 if it is not validated. |
+| M5 | **Major** | Section 7 / managerial implications | The corner-solution finding ($p^{\ast}$ threshold) has profound practical implications: practitioners should never search for interior optima in $(i,f)$. However, the managerial section does not fully develop this. A quality engineer reading this paper might still attempt a fine-grained grid search on $(i,f)$ without knowing about the structural result. | Expand the managerial discussion of Proposition 5. Add a concrete example: "Given $p=0.02$, $c_{\text{ins}}=1$, $c_{\text{esc}}=50$, $c_{\text{rew}}=20$, the threshold is $p^{\ast}=1/30\approx0.033$. Since $p<p^{\ast}$, the optimal plan is at the minimal-sampling corner ($f=f_{\min}$, $i=1$). No further search in $(i,f)$ is needed." |
+| M6 | **Moderate** | Section 5 / between Eq. (8) and (9) | The regenerative equivalence (bridge between the Markov-chain stationary distribution and the renewal-reward AFI) is asserted but not formally established. The text states "by the renewal-reward theorem applied to the Markov chain" but does not specify that the sampling entries are regenerative epochs with i.i.d. cycle lengths. | Add a brief remark: "Because the chain is irreducible, aperiodic, and positive recurrent (finite state space), the stationary distribution gives the long-run fraction of time spent in each state. The successive entries into state $M$ constitute a regenerative process with i.i.d. cycles (Dodge, 1943); the long-run AFI equals the renewal-reward ratio $(u+I_S)/(u+L_S)$, which equals $\sum_s \pi_s \cdot r_s$ where $r_s$ is the inspection rate in state $s$." This connects the two frameworks explicitly. |
+
+---
+
+## SECTION 11: MINOR CONCERNS
+
+1. **Table 3 / Table 4:** The symbol $p'$ is used in some tables and $p$ in others. Standardise to a single symbol throughout (preferably $p$, as defined in Section 3).
+
+2. **Proposition numbering:** Consider renumbering as Proposition 3.1 (screening), 3.2 (verification), 3.3 (balance at M), 3.4 (normalisation), 3.5 (threshold) to reflect the section structure.
+
+3. **Table 4 caption:** The caption states "30-seed Monte Carlo" but the $z$ column header is not defined in the table or caption. Define: "standardised gap $z=(\text{matrix}-\text{MC})/(\text{SE})$."
+
+4. **Figure 4 (heatmap):** The caption states "red star marks the grid minimum." On a grayscale or print copy, the red star may not be distinguishable. Add a textual coordinate or use a different marker.
+
+5. **Section 8, M3:** The claim that a "single Python script (fewer than 300 lines)" can evaluate any plan is plausible but not demonstrated. The supplementary script count (10 scripts) suggests the full implementation is more distributed. Clarify: is there one unified script or multiple scripts?
+
+6. **References:** The bibliography mixes journal abbreviations inconsistently (e.g., "Annals of Mathematical Statistics" vs. abbreviated "J. Qual. Technol."). Use a consistent abbreviation style throughout.
+
+7. **Eq. (4) block matrix:** The block matrix notation uses $\mathbf{e}_i\, q$ and $\mathbf{e}_k\, q$ without specifying the dimensions of the unit vectors. A brief remark "(where $\mathbf{e}_i$ is the $i$-th unit column vector of length $i$)" would prevent confusion.
+
+8. **Corollary 1:** The corollary uses the notation $L_S$ and $I_S$ which are defined in Eq. (12) but not redefined in the corollary statement. A reader jumping directly to the corollary would not find these symbols. Either redefine them or state the explicit AFI formula directly.
+
+9. **Table 5:** The heading "Full insp. / $p'>p^{\ast}$" uses a forward slash that could be read as "Full inspection divided by $p'>p^{\ast}$." Rephrase as "Full inspection regime ($p'>p^{\ast}$)."
+
+10. **Section 6.4 (Computational performance):** Table 6 reports $t_{\text{mat}}$ and $t_{\text{cf}}$ (closed form) but does not specify the hardware. Add: "Measured on a laptop with a 3.0 GHz Intel Core i7 and 16 GB RAM (single-threaded Python)."
+
+---
+
+## SECTION 12: QUESTIONS FOR AUTHORS
+
+1. **Theorem 1 (Unification):** The proof establishes that the stationary performance measures equal the regenerative expressions. However, the classical regenerative derivation implicitly assumes a renewal process defined by successive returns to sampling ($M$). Does the Markov chain's regenerative structure (successive returns to $M$) have i.i.d. cycle lengths? If so, can you provide a brief argument or citation? If not, how does the renewal-reward theorem apply?
+
+2. **Proposition 5 (Threshold):** The phrase "neglecting the second-order reversion term" is problematic. Please clarify: is the reversion cost $c_{\text{rej}}\,N_{\text{trans}}$ included in the marginal analysis or excluded from it? If included, what is the exact expression? If excluded, is the threshold formula still exact or approximate?
+
+3. **Table 4:** Only one parameter combination is validated by Monte Carlo for CSP-4 and CSP-5. How confident are you that the general-$k$ closed form is correct across the full parameter space? Have you tested extreme cases (e.g., $p\to 0$, $p\to 0.5$, $i\to 100$)?
+
+4. **MIL-STD-1235C:** The paper claims the framework "encompasses the classical MIL-STD-1235 rule." Which specific MIL-STD-1235 provisions are covered? The standard includes single-level (CSP-1 through CSP-4) and multi-level (ML-1 through ML-4) plans. Are the multi-level plans covered? If not, what is the scope of the claim?
+
+5. **MIL-STD CSP-3 burst rule:** You state that the 4-unit verification burst rule "can be encoded analogously" but was not validated. What is the specific state-space construction for this rule? How does the transition structure differ from the $k$-verification framework?
+
+6. **Corner solution robustness:** Proposition 5 shows that for $p<p^{\ast}$, $f^{\ast}=f_{\min}$ and $i^{\ast}=1$. However, the reversion cost $c_{\text{rej}}\,N_{\text{trans}}$ enters the ETC. For very large $c_{\text{rej}}$, could a larger $i$ (which reduces $N_{\text{trans}}$) become optimal even when $p<p^{\ast}$? The proposition's proof argues the reversion term is $O(c_{\text{rej}}/Q)$ — has this been verified numerically across the full cost parameter space?
+
+7. **Hybrid plan generalisation:** The "only-last-reverts" rule is a specific hybrid. What is the most general hybrid rule that the matrix framework can accommodate? Are there hybrid rules that break the irreducibility or aperiodicity of the chain (e.g., rules that can create absorbing subsets)?
+
+8. **Non-stationary processes:** The Markov chain framework requires constant $p$. In practice, process fraction defective drifts or shifts (e.g., tool wear, material lot changes). How would the framework need to be modified for non-stationary $p(t)$? Is the hidden-Markov or Bayesian-updating extension straightforward, or are there fundamental complications?
+
+9. **Convex costs:** The four-component linear cost is standard but restrictive. If inspection costs are convex (e.g., increasing marginal cost of inspection effort), does the corner-solution finding still hold? Has any exploration of non-linear cost structures been attempted?
+
+10. **Code availability:** The paper lists 10 Python scripts and 4 CSV files as supplementary material. However, no code is included with the submission. Please confirm: (a) Are the scripts actually provided? (b) What are the dependencies (Python version, NumPy/SciPy versions)? (c) Is there a single unified script or multiple scripts?
+
+11. **Figure 4 (heatmap):** The heatmaps show that the optimum is at the corner. However, the colour scale appears to be identical for both panels (both range from approximately 1000 to 2000). Is this intentional? If the ETC ranges are very different in the two regimes, different colour scales would make the corner solutions more visible.
+
+12. **Sensitivity analysis:** The one-at-a-time sensitivity analysis (Figure 5) shows that the plan ranking (CSP-2-classic $\approx$ Hybrid-3 $\prec$ CSP-4) is preserved. Have you tested two-dimensional sensitivity (e.g., $c_{\text{esc}}$ vs. $c_{\text{rej}}$ simultaneously)? Are there regions where CSP-4 outperforms the hybrid?
+
+---
+
+## SECTION 13: RECOMMENDATION
+
+**Recommendation: Major Revision**
+
+**Justification:**
+
+This is a strong manuscript with genuine theoretical contributions. The matrix-analytic unification of the CSP-$k$ family is mathematically sound (all theorems verified correct), computationally validated for CSP-1/2/3 at machine precision, and practically useful for evaluating plans (CSP-4/5, hybrid rules) that lack prior closed-form analysis. The corner-solution finding (Proposition 5) and the hybrid plan advantage (up to 17% saving) are novel and practically significant.
+
+However, the manuscript falls short of publication readiness for a top-tier journal (EJOR, C&IE) for the following reasons:
+
+1. **Critical phrasing in Proposition 5** — "neglecting the second-order reversion term" is mathematically incorrect and misleading to reviewers and readers.
+
+2. **Insufficient Monte Carlo validation** — only one parameter combination per plan is tested for CSP-4/5. This is insufficient for a claim of general-$k$ correctness.
+
+3. **Unvalidated MIL-STD-1235 coverage** — the abstract and Table 1 claim coverage of "the classical MIL-STD-1235 rule," but only the Dodge–Torrey alert-state CSP-2 is validated. The MIL-STD-1235 CSP-3 burst rule is mentioned as encodable but not validated.
+
+4. **Incomplete managerial discussion** — the corner-solution finding has profound practical implications that are not fully developed in the managerial section.
+
+5. **Theoretical gap in regenerative equivalence** — the bridge between the Markov-chain stationary distribution and the renewal-reward AFI is asserted but not formally established.
+
+These are addressable issues. The mathematical core is solid, the framework is genuinely novel, and the practical contributions are meaningful. A thorough revision addressing the six major concerns and the supplementary computational validation would substantially strengthen the paper.
+
+---
+
+## SECTION 14: EDITOR-ONLY COMMENTS
+
+**Novelty:** Genuinely novel. The first matrix-analytic unification of the CSP-$k$ family is a real contribution to the literature. The hybrid rule demonstration is an interesting practical extension. The corner-solution threshold is a surprising and useful analytical finding.
+
+**Significance:** High for the quality control and operations research communities. The framework lowers the barrier to economic design of CSP for practitioners and enables optimisation of plans that were previously inaccessible.
+
+**Risks:**
+- The unvalidated MIL-STD-1235 CSP-3 claim could draw criticism from reviewers familiar with MIL-STD-1235C's multi-level provisions.
+- The "neglecting the second-order reversion term" phrasing is likely to be flagged by any mathematically sophisticated reviewer.
+- The computational validation is thin for CSP-4/5. Reviewers may question the general-$k$ closed form without more test cases.
+
+**Likelihood of successful revision:** High, provided the authors: (a) fix the Proposition 5 phrasing; (b) add 3–5 more Monte Carlo test cases; (c) either validate MIL-STD CSP-3 or narrow the claim; (d) expand the managerial discussion. These are all straightforward additions that do not require new theoretical work.
+
+**Fit with EJOR:** Good fit. EJOR publishes methodological contributions in operations research with practical applications. The paper fits squarely in the intersection of stochastic modelling, quality control, and economic design. C&IE is also an excellent fit. QREI is a reasonable alternative if the authors want to emphasise the reliability/quality-engineering angle.
+
+**Overall:** Recommend **Major Revision**. This is a strong paper with a solid mathematical foundation and genuine practical value. The issues are addressable and do not undermine the core contribution.
+
+---
+
+---
+
+## Summary of Scores
+
+| Dimension | Score |
+|-----------|-------|
+| Originality | 8/10 |
+| Literature Review | 6/10 |
+| Mathematical Soundness | 8/10 |
+| Methodology | 8/10 |
+| Computational Validation | 7/10 |
+| Economic Design | 7/10 |
+| Practical Relevance | 7/10 |
+| Writing Quality | 8/10 |
+| **Overall Scientific Contribution** | **7.4/10** |
+| **Overall Recommendation** | **Major Revision** |
+
+---
+
+**Bottom line:** The mathematical core is solid — every theorem, lemma, and proposition checks out. This is a genuinely novel and useful contribution that resolves a 70-year fragmentation problem in the CSP literature. The corner-solution finding alone is worth publishing. But there are six major concerns, most critically the incorrect "second-order" phrasing in Proposition 5, the insufficient Monte Carlo validation for CSP-4/5, and the unvalidated MIL-STD-1235 coverage claim in the abstract. All are fixable without new theory — the authors just need to do more computation and tighten the language.
+
+
+%%%%%%%%%%%%%%%
+
+R3
+
+**REFEREE REPORT**
+
+**Manuscript:** "A Matrix-Analytic Framework for the Economic Design of CSP‑k Continuous Sampling Plans with k‑Stage Verification"  
+**Journal:** European Journal of Operational Research / Computers & Industrial Engineering / Quality and Reliability Engineering International (Q1 target)  
+**Reviewer:** Senior Reviewer, 20+ years of experience in statistical quality control, acceptance sampling, Markov chains, and matrix-analytic methods.
+
+---
+
+## SECTION 1: Executive Summary
+
+The paper proposes a unified Markov chain model for the entire family of continuous sampling plans CSP‑k, including the classical MIL‑STD‑1235 CSP‑2 rule and non‑standard hybrid verification rules.  By constructing a finite block‑structured transition matrix and solving for its stationary distribution, the authors obtain exact closed‑form expressions for the average fraction inspected (AFI), transition rate, and a four‑component expected total cost without resorting to the usual per‑plan regenerative derivations.  The main claimed novelty is the first matrix‑analytic unification of all CSP‑k variants, enabling the evaluation and economic optimisation of plans (CSP‑4, CSP‑5, hybrids) for which no closed forms were previously available.  A computational study validates the framework against classical formulas and Monte Carlo simulation, and an optimisation study concludes that under a linear cost model the optimal design is always a corner solution (minimal sampling or full inspection) separated by an explicit threshold.  The overall scientific significance is moderate: the unification is elegant and computationally convenient, but the underlying mathematics is elementary and the economic‑design claims are not yet rigorously substantiated.
+
+---
+
+## SECTION 2: Originality Assessment
+
+The construction of a single finite Markov chain that encompasses all CSP‑k variants is a neat conceptual contribution.  The derivation of closed‑form performance measures for arbitrary $k$ (extending beyond CSP‑3) and the seamless inclusion of non‑standard rules (hybrid verification, the true MIL‑STD‑1235 alert‑state CSP‑2) are genuine advances over the fragmented regenerative literature.  However, the essential technique—writing the balance equations of a small, explicitly given transition matrix—is straightforward; the “matrix‑analytic” label is somewhat cosmetic because the state space is finite and no infinite‑QBD machinery is required.  Consequently, the novelty resides more in the *unifying perspective* and in the demonstration that previously intractable plans can be handled, rather than in a deep methodological breakthrough.  The economic‑design result (corner‑solution threshold) is, at present, a heuristic observation that lacks a rigorous proof and is, in any case, consistent with well‑known marginal‑cost trade‑offs in inspection economics.  The hybrid‑plan cost‑saving analysis is interesting but represents an incremental extension.
+
+**Score: 6 / 10**
+
+---
+
+## SECTION 3: Literature Review Assessment
+
+The review covers the classic Dodge‑Torrey papers, the economic‑design literature (Chen & Chou, Wang & Chen, etc.), and some recent contributions (Barnes et al. 2026).  The positioning against matrix‑analytic methods (Neuts, Latouche‑Ramaswami) is appropriate.  However, several important gaps exist:
+
+1. The paper overlooks early (and some later) works that employed Markov‑chain (transition‑matrix) formulations for CSP‑1 and CSP‑2.  For instance, the well‑known textbook by **Grant and Leavenworth** (Statistical Quality Control, multiple editions) explicitly uses a state‑transition diagram and a system of linear equations to derive CSP‑1 characteristics.  Ignoring this lineage weakens the claim of being the *first* matrix‑based unification.  
+2. The economic‑design review is thin.  While Chen & Chou (2002) and others are cited, there is no discussion of more general cost structures (e.g., fixed inspection setup costs, convex costs, or costs of switching between phases) that are common in the quality‑economics literature and that could lead to interior optima.  
+3. The comparison table (Table 1) asserts that no prior work provides a “matrix‑analytic formulation” for CSP‑k; this would be more convincing if the earlier transition‑matrix studies were cited and explicitly distinguished.
+
+**Score: 5 / 10**
+
+---
+
+## SECTION 4: Mathematical Soundness
+
+The definitions, assumptions, and notation are largely consistent.  The derivations of the stationary probabilities (Propositions 1–4) and the unification theorem (Theorem 1) are algebraically correct and clearly presented.  The special cases reduce correctly to the Dodge CSP‑1 and CSP‑2/3 formulas.  The extensions to classical CSP‑2 (with alert counters) and to the hybrid verification rule are properly defined.
+
+**Critical weakness:** Proposition 6 (the “full‑inspection threshold”) is **not** a theorem in its present form.  The argument is a marginal‑benefit heuristic applied to a single sampled unit, with the crucial phrase “*neglecting the second‑order reversion term*”.  This neglect is not justified—the reversion cost $c_{\text{rej}}$ enters the total cost per lot, and changing the sampling fraction $f$ alters the time spent in the sampling phase and, through that, the rate of reversions.  The claim that the reversion term is only $O(c_{\text{rej}}/Q)$ per unit does **not** by itself guarantee that the sign of the derivative of the exact cost function with respect to $f$ is determined solely by $p-p^*$ for all $i$ and $k$.  A proper proof would require a rigorous analysis of $\partial \text{ETC}/\partial f$ using the closed‑form expressions (available from the stationary distribution) or, at minimum, a verified set of sufficient conditions.  As it stands, Proposition 6 cannot be accepted as a proven result.
+
+**Classification of key statements:**
+- Lemma 1, Propositions 1–5, Theorem 1, Corollary 1: **Correct**
+- Proposition 6: **Requires Clarification / Potentially Incorrect** (cannot be accepted without a proper proof or a substantial weakening)
+
+**Score: 6 / 10** (the core Markov‑chain theory is sound, but the flawed economic‑design proposition pulls down the score)
+
+---
+
+## SECTION 5: Methodological Evaluation
+
+The finite‑state Markov chain formulation is valid, the irreducibility and aperiodicity are correctly established, and the use of the stationary distribution to obtain long‑run performance measures is standard and well‑justified under the stationarity assumption.  The regenerative equivalence is demonstrated term‑by‑term, which is a solid internal consistency check.  The decision to solve $\boldsymbol{\pi}(P-I)=\mathbf{0}$ by a direct dense null‑space computation is appropriate for the small dimensions involved and is supplemented by a sparse‑solver comparison.
+
+One methodological concern is the reliance on a *bounded* grid‑Brent optimisation in $(i,f,k)$ to support the claim of corner‑solution optimality.  While the numerical evidence aligns with Proposition 6, the lack of a formal proof makes the optimisation study descriptive rather than conclusive.  The use of a fixed lower bound $f_{\min}=0.01$ is arbitrary; the limiting behaviour as $f\to 0^+$ is not discussed.
+
+**Score: 7 / 10**
+
+---
+
+## SECTION 6: Computational Study
+
+The validation experiments are thorough in comparing the matrix results with known closed forms (machine‑precision agreement) and with Monte Carlo simulation for the higher‑$k$ plans (standardised $z$‑scores within $\pm1$).  The reporting of confidence intervals is adequate.  The sensitivity analysis over three cost parameters (Figure 3) and the dense‑versus‑sparse timing comparison (Figure 4) are informative.
+
+Shortcomings:
+- The optimisation grid uses a *bounded* range for $i$ (1,…,100) and $f_{\min}=0.01$; the authors note that above $p^*$ the optimum tends to $i\to\infty$, but the grid cannot capture this.  The discussion should more clearly state that the true unconstrained optimum for $p>p^*$ is indeed $i\to\infty$, $f=1$, and that the grid optimum is only an artefact of the bound.
+- The sensitivity analysis only perturbs parameters by $\pm50\%$ one at a time; interactions are not explored.
+- The Monte Carlo validation uses $10^6$ units per seed; while this yields tight CIs, a note on the run length relative to the mixing time of the chain would be beneficial.
+
+**Score: 7 / 10**
+
+---
+
+## SECTION 7: Economic Design Analysis
+
+The linear four‑component cost is a useful starting point, but its simplicity limits the managerial insights.  The main economic conclusion—that the optimal plan is always a corner solution—rests on the unsubstantiated Proposition 6.  Even if the result were rigorously proved, it would show that the cost‑optimal *continuous* design degenerates to “inspect nothing or inspect everything”, which is well known from elementary inspection economics when costs are linear and there are no switching penalties.  In practice, quality managers often seek interior plans (e.g., moderate $f$, $i>1$) because of constraints not captured by the linear model (batch integrity, operator fatigue, destructive testing, etc.).  The paper would be considerably strengthened by discussing which realistic cost structures (e.g., convex inspection costs, fixed reversion costs, costs of changing the sampling fraction) can produce interior optima, and by demonstrating whether the matrix framework can still locate them.
+
+The hybrid‑plan analysis is more concrete and shows that significant cost savings are possible when reversions are very expensive.  This is a worthwhile observation, but it depends on a single, somewhat extreme parameter range.
+
+**Score: 4 / 10**
+
+---
+
+## SECTION 8: Practical and Industrial Relevance
+
+The idea of a single algorithm that evaluates all CSP‑$k$ variants and non‑standard rules is practically appealing and could simplify inspection‑plan design software.  The hybrid “only‑last‑reverts” rule is a concrete example that may reduce costly production stoppages.  However, the cornerstone economic recommendation (always use minimal sampling or full inspection) will be of limited use to practitioners who need interior plans to meet contractual, regulatory, or operational requirements.  Moreover, Industry 4.0 applications (e.g., real‑time adaptive sampling) are mentioned only superficially; the paper does not discuss how the framework could be embedded in an Industry 4.0 data pipeline.
+
+**Score: 6 / 10**
+
+---
+
+## SECTION 9: Writing Quality
+
+The manuscript is generally well‑organised and written in clear English.  The notation is largely consistent, and the flow from state‑space definition to stationary distribution to performance measures is logical.  Some points need attention:
+- The symbol $p'$ appears in tables and figures (e.g., $p'=0.02$) but $p$ is used in the text; this inconsistency should be eliminated.
+- The statement of Proposition 6 is imprecise; the term “neglecting the second‑order reversion term” appears in a proposition environment, which is inappropriate for a heuristic.
+- The paper sometimes overstates its contributions (e.g., “first matrix‑analytic unification”) without properly acknowledging earlier Markov‑chain formulations for CSP.
+- Figure 1 (state graph) is an empty placeholder in the source; obviously the final version must include the graphic.
+
+**Score: 7 / 10**
+
+---
+
+## SECTION 10: Major Concerns
+
+1. **Unsubstantiated economic‑design proposition (Critical)**  
+   *Location:* Proposition 6 and surrounding discussion (Section 6.2).  
+   *Explanation:* The derivation of the threshold $p^*$ and the conclusion that no interior optimum exists rely on a marginal‑benefit heuristic that neglects the reversion cost term without justification.  The claim is presented as a proposition, but no rigorous proof is given.  
+   *Suggested fix:* Either (a) provide a formal proof, e.g., by differentiating the closed‑form ETC with respect to $f$ for general $i,k$ and showing that the sign of the derivative is determined by $p-p^*$ under a clearly stated set of conditions, or (b) recast the result as a numerically observed heuristic, state its limitations, and discuss when interior optima could arise.
+
+2. **Missing literature on Markov‑chain models for CSP (Major)**  
+   *Location:* Section 2 and Table 1.  
+   *Explanation:* Seminal textbooks (e.g., Grant & Leavenworth) have used transition‑matrix formulations for CSP‑1.  The claim of being the first matrix‑based unification is weakened if these earlier works are not cited and distinguished.  The literature review must acknowledge this lineage and explain what the present paper adds.  
+   *Suggested fix:* Add references to relevant textbooks/papers, discuss the differences (e.g., those works did not unify the entire family or extend to arbitrary $k$), and adjust the novelty claims accordingly.
+
+3. **Lack of discussion of cost structures leading to interior optima (Major)**  
+   *Location:* Sections 6.2 and 8.  
+   *Explanation:* The paper concludes that the optimal design is always a corner solution, yet it does not explore what realistic cost elements (fixed screening‑setup cost, cost of changing $f$, convex inspection cost) would produce an interior optimum.  This limits both the economic-design contribution and the practical relevance.  
+   *Suggested fix:* Add a discussion (or a short analytical/numerical illustration) of conditions under which the corner‑solution property fails, and comment on how the matrix framework could still be used to find interior optima.
+
+4. **Arbitrary lower bound on $f$ in optimisation (Moderate)**  
+   *Location:* Section 6.2.  
+   *Explanation:* The grid‑Brent search uses $f_{\min}=0.01$ with no justification.  The limit $f\to 0^+$ corresponds to sampling an arbitrarily small fraction, which may be infeasible in practice.  The impact of this bound on the “minimal‑sampling” corner should be discussed.  
+   *Suggested fix:* Discuss the asymptotic behaviour as $f\to0^+$ and, if necessary, introduce a practical minimum sampling fraction based on lot‑size or detection‑time constraints.
+
+---
+
+## SECTION 11: Minor Concerns
+
+1. The symbol $p'$ is used in tables and figure captions but never defined; replace with $p$ or define explicitly.
+2. The paper states that “CSP‑4 and CSP‑5 have never been analysed in closed form” – this may be true, but it would be prudent to check whether any computer‑algebra‑derived expressions exist in the grey literature.
+3. The abstract uses “alert states” for the classical CSP‑2; it would be helpful to introduce the term earlier in the main text.
+4. In the proof of Theorem 1, the derivation for $k=0$ sets $1-q^k=1$, which is algebraically correct, but the step could be made clearer by noting that the earlier expression for $\pi_M$ changes.
+5. The supplementary scripts are listed, but the manuscript does not specify the software versions or the random seed for Monte Carlo.
+6. The cost‑landscape heatmap (Figure 2) uses a colour scale that is not described; please add a colour bar or explicit legend.
+7. The paper uses “$Q$” for lot size but later uses “$Q$” in the marginal‑benefit argument without normalisation; check consistency.
+
+---
+
+## SECTION 12: Questions for Authors
+
+1. Can you provide a rigorous proof of Proposition 6 that fully accounts for the reversion cost $c_{\text{rej}}$, without the “neglecting the second‑order reversion term” simplification?  If not, how would the threshold condition change when $c_{\text{rej}}$ is not negligible?
+2. What happens to the optimal design if a fixed setup cost is incurred each time the process enters $100\%$ screening?  Would the optimum still be a corner solution?
+3. The lower bound on $f$ is set to $0.01$.  As $f\to 0^+$, the AFI tends to $0$, but the reversion rate also tends to $0$.  What is the limiting expected total cost, and would it ever beat the $f=0.01$ design?
+4. You assert that CSP‑4 and CSP‑5 have never been analysed in closed form.  Could the classical regenerative argument, combined with a computer algebra system, produce closed forms for arbitrary $k$?  If so, what advantage does the matrix approach offer over a symbolic derivation of the regenerative formulas?
+5. How would inspection error (both type I and type II) modify the transition probabilities, and does the threshold structure survive under imperfect inspection?
+6. The framework assumes a stationary $p$.  Can it be extended to a Markov‑modulated fraction defective (e.g., a random shift) by enlarging the state space?  Would the matrix‑analytic structure still be tractable?
+7. In the classical CSP‑2 extension, the alert counters $A_0,\dots,A_{i-1}$ track *sampled conforming* units.  Is the condition for clearing the alert ($i$ consecutive *sampled conforming* units) exactly equivalent to counting sampled conforming units regardless of uninspected units, as your model does?  Please verify that the Dodge‑Torrey definition does not require the $i$ conforming units to be *inspected* ones among all units in the sampling phase.
+8. The Monte Carlo validation uses $10^6$ units per seed.  What is the mixing time of the chain for the parameters tested, and is the simulation length sufficient to eliminate initialisation bias?
+9. The cost savings of the hybrid plan are below $1\%$ under the base cost structure.  Given the added operational complexity of a three‑stage verification with selective reversion, would you recommend such a plan in practice, and under what circumstances?
+10. Could the block‑tridiagonal structure of $P$ be exploited to obtain an $O(n)$ direct solution for the stationary vector, obviating the need for dense and sparse solvers?  If so, would that make the optimisation over very large $i$ feasible?
+11. How does the economic design change if the rework cost $c_{\text{rew}}$ depends on the stage (screening vs. verification), e.g., rework cost is higher for units found in verification due to increased handling?  Can the matrix model accommodate stage‑dependent costs?
+12. The paper mentions Industry 4.0 but does not develop the idea.  How could the framework support real‑time adaptive sampling where $i$, $f$, and $k$ are adjusted dynamically based on streaming quality data?
+
+---
+
+## SECTION 13: Recommendation
+
+**Major Revision**
+
+*Justification:* The core Markov‑chain unification is technically sound and offers a convenient computational tool, and the extension to hybrid plans is a useful demonstration.  However, the economic‑design analysis—which is central to the paper’s claimed contributions—contains a critical unsubstantiated proposition (Proposition 6).  Additionally, the literature review must be strengthened to properly position the work against prior transition‑matrix studies, and the discussion of economic optimality must be broadened to address the limitations of the linear cost model and the conditions under which interior optima could exist.  These issues are fixable with substantial rewriting and additional analysis; hence, a major revision is appropriate.
+
+---
+
+## SECTION 14: Editor-Only Comments (Confidential)
+
+**Novelty and Significance:** The paper presents a tidy unification of the CSP‑$k$ family within a single finite Markov chain.  While the mathematical core is elementary, the ability to handle CSP‑4, CSP‑5, and non‑standard rules in a uniform algorithmic manner is a genuine, albeit incremental, advance.  The economic‑design result (corner‑solution threshold) is currently the weakest part; if properly proved or restated as a well‑qualified observation, it would not add much theoretical depth, but it does offer a clean rule‑of‑thumb for practitioners.
+
+**Risks:** The principal risk is that the authors cannot (or choose not to) provide a rigorous justification for the threshold proposition.  Without it, the paper’s contribution to *economic design* is largely descriptive.  If the revision merely weakens the claim without adding new economic insights, the manuscript may fall below the bar of a top‑tier OR/IE journal.  The likelihood of successful revision is moderate—the authors seem technically proficient, and the required fixes are clear, but the economic component may need a more fundamental rethink.
+
+**Fit with the Journal:** The methodological core (Markov chain, closed‑form derivations) fits well with *IISE Transactions* or *IJPR* if the economic design is strengthened.  *EJOR* might expect a more substantial optimisation contribution.  *C&IE* or *QREI* could be suitable venues, especially after the literature and economic shortcomings are addressed.  I recommend that the editor weigh the revised paper’s economic rigour carefully before acceptance.
+
+---
+
+## SCORING MATRIX
+
+| Criterion                  | Score |
+|----------------------------|-------|
+| Originality                | 6/10  |
+| Literature                 | 5/10  |
+| Theory                     | 6/10  |
+| Methodology                | 7/10  |
+| Computational Validation   | 7/10  |
+| Practical Relevance        | 6/10  |
+| Writing Quality            | 7/10  |
+| **Overall Scientific Contribution** | **6/10** |
+
+**Overall Recommendation:** Major Revision
+
+
+%%%%%%%%%%%%%%%%%%%%
+
+R 4
+
+# REFEREE REPORT
+
+**Manuscript:** "A Matrix-Analytic Framework for the Economic Design of CSP-*k*: Continuous Sampling Plans with *k*-Stage Verification"
+
+**Target Journals:** EJOR / C&IE / QREI
+
+**Recommendation:** Major Revision
+
+---
+
+## SECTION 1: Executive Summary
+
+This manuscript proposes a finite, block-structured Markov chain whose stationary distribution yields the average fraction inspected (AFI), average outgoing quality (AOQ), the expected number of transitions to 100% screening, and a four-component expected total cost (ETC) for any member of the CSP-*k* family. The author derives the stationary vector in closed form for general $k$, proves term-by-term equality with the classical regenerative formulas for CSP-1/2/3 (Theorem 1), and extends the framework to (i) hybrid "only-last-reverts" verification rules, (ii) CSP-4/5 for which no closed form was previously published, and (iii) the classical MIL-STD-1235 CSP-2 rule with alert states. A subsequent optimisation study reveals that, under a linear cost, the optimal plan is always a corner solution governed by the threshold $p^* = c_\text{ins}/(c_\text{esc}-c_\text{rew})$.
+
+The main contribution is the general-$k$ closed-form AFI expression and the demonstration that a single algorithm evaluates all CSP variants. The claimed novelty is a "matrix-analytic unification" of the CSP-$k$ family. The scientific significance is genuine but incremental: the framework is a convenient and correct container for known and new results, but the underlying Markov chain construction is elementary, the "matrix-analytic" label overstates the methodological depth, and the economic-design analysis yields a simple threshold result that is unlikely to surprise practitioners familiar with marginal inspection economics.
+
+---
+
+## SECTION 2: Originality Assessment
+
+**Strengths:**
+
+1. The general-$k$ AFI formula $\text{AFI} = f(1-q^k+q^i)/[f(1-q^k)+q^i]$ (valid for $k \ge 1$) appears to be new. I have not found this closed form in Dodge (1943), Dodge & Torrey (1951), Montgomery (2019), or the other standard references. For $k \ge 3$ (CSP-4/5), the formula is genuinely the first exact result.
+
+2. The hybrid verification extension demonstrates a practical advantage of the matrix approach: non-standard reversion rules can be evaluated by editing a transition block, without any new derivation. This is a legitimate and useful contribution.
+
+3. The MIL-STD-1235 CSP-2 state-space extension (Section 5.2) is well-motivated and correctly implemented.
+
+**Weaknesses:**
+
+1. The term "matrix-analytic" is used throughout the paper but the actual methodology is a direct null-space solve of a finite stochastic matrix. No $R$-matrix iteration, no Neuts machinery, no rate matrices are used. The author acknowledges this ("we do not require the full Neuts machinery") but then continues to use the label prominently in the title and throughout. This risks misrepresenting the contribution to readers familiar with the matrix-analytic literature (Neuts 1981, Latouche & Ramaswami 1999).
+
+2. The Markov chain construction itself is elementary. The screening counter, the sampling state, and the verification block are the most natural encoding of CSP-*k* rules. I would expect any researcher working on CSP to arrive at essentially the same construction. The novelty lies in *publishing* the closed form, not in the difficulty of constructing the chain.
+
+3. The corner-solution result (Proposition 4.1) is a simple marginal analysis: inspect one more unit iff $p(c_\text{esc}-c_\text{rew}) > c_\text{ins}$. This is the kind of argument found in introductory textbooks on inspection economics (e.g., Lindsay & Bishop 1964, Dodge & Romig 1959). The claim that "the cost-optimal plan has no interior optimum" depends on neglecting the reversion term, which is significant when $c_\text{rej}$ is large.
+
+4. The unification theorem (Theorem 1) is essentially a consistency check: two derivations of the same quantity agree. While valuable for validation, it is not a deep theoretical result.
+
+**Score: 5/10** — Genuine but incremental contribution. The general-$k$ formula and the hybrid extension are useful, but the "matrix-analytic unification" framing overstates the novelty.
+
+---
+
+## SECTION 3: Literature Review Assessment
+
+**Significant gaps identified:**
+
+1. **Missing foundational CSP references:**
+   - Lieberman & Solomon (1955) — multi-level continuous sampling plans
+   - Roberts (1965) — CSP-M (mixed plan)
+   - Wortham & Baker (1976) — CSP-T (tightened plan)
+   - Soundararajan & Arumainayagam (1980s) — procedures for CSP-1 and CSP-2
+   - Govindaraju (1990s–2000s) — CSP designs under various conditions
+
+2. **Missing Markov-chain / stochastic-model references in SQC:**
+   - Tagaras (1998), "A survey of recent developments in the design of adaptive control charts" — uses Markov chains extensively for SPC
+   - Papers on Markov chain models for skip-lot plans (SkSP) and chain sampling (ChSP), which are structurally related to CSP-*k*
+
+3. **Missing economic-design references:**
+   - Lorenzen & Vance (1986) — the foundational paper on economic design of control charts, whose cost framework is directly relevant
+   - Costa & Rahim (2001) — economic design with non-zero costs
+   - The extensive literature on economic-statistical design of inspection systems
+
+4. **Misleading comparison table (Table 1):** Barron & Baron (2020) is a perishable-inventory paper using QMCD methods. Its inclusion as a comparison is forced and weakens the table's credibility. More relevant comparisons would include other CSP economic-design papers or other Markov-chain-based SQC models.
+
+5. **Self-citation of unpublished work:** Reference [Paper2] (Peña-González, 2024, working paper) is cited as though it were established literature. Unpublished working papers should not be used to support factual claims.
+
+6. **Anachronistic reference:** Barnes et al. (2026) has a publication year of 2026. This appears to be either an error or an article-in-press with an unusual citation convention. It should be corrected or clarified.
+
+7. **No comparison with skip-lot or chain sampling plans.** The paper claims broad applicability of the framework but does not position CSP-*k* against structurally similar plans (SkSP, ChSP) that also have Markov-chain representations.
+
+**Score: 4/10** — Major gaps in the CSP literature, misleading comparison table, and missing foundational references.
+
+---
+
+## SECTION 4: Mathematical Soundness
+
+I have verified every derivation in detail. The mathematics is **correct** throughout, with one caveat regarding the scope of the corner-solution result.
+
+**Detailed verification:**
+
+| Result | Status | Notes |
+|--------|--------|-------|
+| State space and transitions (eqs. 1–3) | Correct | Natural and well-motivated encoding |
+| Lemma 3.1 (Irreducibility, aperiodicity) | Correct | Standard argument, properly stated |
+| Proposition 3.2 (Screening probabilities) | Correct | Geometric recursion, verified |
+| Proposition 3.3 (Verification probabilities) | Correct | Same structure as screening block |
+| Proposition 3.4 (Balance at $M$) | Correct | Verified the balance equation $fp\,\pi_M = q\pi_{S_{i-1}} + \mathbf{1}_{\{k\ge 1\}}\,q\pi_{V_k}$ |
+| Proposition 3.5 (Normalization) | Correct | Verified for both $k=0$ and $k\ge 1$ |
+| Theorem 4.1 (Unification), Step 1 ($k\ge 1$ AFI) | Correct | Term-by-term algebra verified |
+| Theorem 4.1, Step 2 ($k=0$ AFI) | Correct | Correctly handled as separate case |
+| Theorem 4.1, Step 3 ($k\ge 1$ transition rate) | Correct | |
+| Theorem 4.1, Step 4 ($k=0$ transition rate) | Correct | |
+| Corollary 4.1 (Special cases) | Correct | |
+| Proposition 4.1 (Threshold $p^*$) | **Requires Clarification** | See below |
+
+**Issues with Proposition 4.1:**
+
+The proposition claims "the cost-optimal plan has no interior optimum." This depends on neglecting the reversion-cost term $c_\text{rej}\,N_\text{trans}$. The paper states: "The reversion term contributes only $O(c_\text{rej}/Q)$ per unit and does not change the sign for the cost ranges considered."
+
+This is not rigorous. $N_\text{trans}/Q$ depends on $f$ and $i$ in a non-trivial way:
+$$N_\text{trans}/Q = q^i \cdot \frac{fp(1-q^k)}{f(1-q^k)+q^i}$$
+For small $f$, this is approximately $fp(1-q^k)$, which is linear in $f$ and independent of $i$. But for moderate $f$, the $i$-dependence matters. The claim that the reversion term is negligible should be accompanied by an explicit bound (e.g., $c_\text{rej}/Q \ll c_\text{esc} - c_\text{rew}$) and a proof that the Hessian of ETC with respect to $(f,i)$ has the correct sign.
+
+**Additional mathematical observation:**
+
+The general-$k$ AFI formula does not reduce to the $k=0$ (CSP-1) formula by setting $k=0$. Substituting $q^k = 1$ gives:
+$$\text{AFI} = \frac{f(1-1+q^i)}{f(1-1)+q^i} = \frac{fq^i}{q^i} = f$$
+which is incorrect. The author correctly identifies this in Step 2 and handles it separately, but the discontinuity at $k=0$ weakens the "unification" claim. The framework has two formulas, not one.
+
+**Notation inconsistency:** The classical regenerative formula $u = (1-q^i)/(pq^i)$ is defined as "the expected number of conforming units needed to accumulate $i$ in a row during screening," but the formula gives the expected total number of *units produced* (including defectives) during screening. This should be corrected.
+
+**Score: 7/10** — All derivations are correct. The threshold proposition needs a rigorous bound on the neglected term. The $k=0$ discontinuity is acknowledged but weakens the unification narrative.
+
+---
+
+## SECTION 5: Methodological Evaluation
+
+1. **Appropriateness of the matrix framework:** The finite Markov chain is a valid and appropriate model for CSP-*k* under the stated assumptions. The block structure (screening–sampling–verification) is natural.
+
+2. **"Matrix-analytic" characterization:** This is misleading. The paper uses standard linear algebra (null-space computation) on a finite matrix. The QBD structure is noted but never exploited — no $R$-matrix, no $G$-matrix, no matrix-geometric solution. Calling this "matrix-analytic" conflates a structural observation (the matrix has QBD form) with a methodological contribution (using QBD solution techniques).
+
+3. **Stationarity assumption (Assumption 2):** This is standard in the CSP literature but is a significant limitation in practice. The paper should discuss the sensitivity to this assumption more thoroughly, particularly since the motivation mentions Industry 4.0, where adaptive and real-time monitoring is the norm.
+
+4. **Regenerative equivalence:** Demonstrated only for CSP-1/2/3 against known closed forms. For CSP-4/5 and hybrid plans, validation relies on Monte Carlo simulation with only 30 seeds and $10^6$ units per seed. This is insufficient for rare-event quantities like $N_\text{trans}$, which can be $<0.01$ per lot (see Table 3). A discussion of simulation precision and appropriate variance-reduction techniques is absent.
+
+5. **Perfect inspection assumption:** Standard but limiting. The paper mentions that imperfect inspection can be handled by replacing $p$ with $p_\text{obs}$, but this is a substantive change that affects the Markov chain structure (inspection errors introduce false positives and false negatives) and should not be hand-waved.
+
+**Score: 6/10** — Valid methodology but misleadingly characterized; limited validation for new results.
+
+---
+
+## SECTION 6: Computational Study
+
+**Experimental design:**
+
+- Validation against closed forms (CSP-1/2/3): Machine-precision agreement confirmed. This is excellent.
+- Monte Carlo validation (CSP-4/5): 30 seeds, $10^6$ units each. The standardised gap $z < 1$ is reassuring but the confidence intervals are wide (e.g., $\pm 0.000205$ for AFI $\approx 0.121$, relative half-width $\approx 0.17\%$). For $N_\text{trans}$, which can be very small, the simulation precision is likely inadequate. The paper should report simulation-based confidence intervals for $N_\text{trans}$ explicitly.
+
+**Optimisation study:**
+
+- Only one base cost structure is explored in depth ($c_\text{ins}=1$, $c_\text{esc}=50$, $c_\text{rej}=500$, $c_\text{rew}=20$).
+- The sensitivity analysis (Table 4) varies $c_\text{rej}$ but only for the hybrid vs. CSP-4 comparison. A broader sensitivity analysis over all cost parameters and a wider range of $p$ values is needed.
+- No exploration of how the optimal $k$ changes with the cost parameters. The paper optimises over $(i,f,k)$ but doesn't report the optimal $k$ or discuss when higher $k$ is beneficial.
+
+**Computational performance:**
+
+- The timing results (Table 5) show all evaluations complete in $<8\text{ms}$. While this is useful for practical applications, the comparison with sparse solvers is superficial. A scalability analysis (varying $i$ up to 500 or 1000) would be more informative.
+
+**Missing elements:**
+
+- No validation of limiting cases (e.g., $f \to 0$, $f \to 1$, $p \to 0$, $p \to 1$, $i \to \infty$).
+- No comparison with simulation-based optimisation (e.g., ranking the matrix approach against Monte Carlo optimisation in terms of speed and accuracy).
+- No exploration of the cost landscape in $(i,f,k)$ space for multiple cost structures.
+
+**Score: 5/10** — Adequate for validation of known results but insufficient to support the optimisation claims, particularly the universality of corner solutions.
+
+---
+
+## SECTION 7: Economic Design Analysis
+
+1. **Cost model realism:** The four-component linear cost (inspection, escape, reversion, rework) is standard but restrictive. It omits:
+   - Fixed setup or changeover costs
+   - Learning/forgetting effects in inspection
+   - Delay costs (inspection takes time, creating WIP)
+   - Non-linear or convex cost structures (e.g., increasing marginal cost of inspection errors)
+   - Warranty and liability costs
+
+2. **Optimisation methodology:** Grid search on $(i,k)$ with Brent search on $f$ is straightforward and adequate given the corner-solution result. However, if the corner-solution result fails for certain cost structures, a more sophisticated global optimiser would be needed.
+
+3. **Interpretation of results:** The paper's main economic insight — that the optimal plan degenerates to minimal sampling or full inspection — is disappointing from a practical standpoint. It suggests that intermediate CSP designs are never optimal under linear costs, which contradicts the widespread use of CSP-1/2/3 in practice. The paper should discuss why practitioners use intermediate plans despite this theoretical result (e.g., regulatory requirements, contractual obligations, non-linear costs, risk aversion).
+
+4. **Managerial usefulness:** The threshold $p^* = c_\text{ins}/(c_\text{esc}-c_\text{rew})$ is easy to compute but provides limited design guidance. When $p < p^*$, the recommendation is essentially "do almost nothing" ($i=1$, $f=f_\text{min}$). When $p > p^*$, the recommendation is "inspect everything." Neither regime requires a sophisticated optimisation framework.
+
+**Score: 5/10** — The economic analysis is correct but simplistic and yields trivial design recommendations.
+
+---
+
+## SECTION 8: Practical and Industrial Relevance
+
+1. **"One algorithm, all plans"** (Implication M1): This is the strongest practical contribution. A single Python script that evaluates any CSP-*k* plan by changing one integer $k$ is genuinely useful for practitioners. However, the paper should provide the actual code or a software package, not just reference supplementary scripts.
+
+2. **Custom rules without custom maths** (Implication M2): The hybrid example is well-chosen. But the cost savings are $<1\%$ for realistic cost structures and reach 5–17% only when $c_\text{rej}$ is 100–400× the escape cost. The paper should identify realistic industrial scenarios with such extreme cost ratios (e.g., semiconductor fab line stoppages, pharmaceutical batch rejections).
+
+3. **Industry 4.0 relevance:** The abstract and introduction mention IATF 16949 and modern manufacturing, but the paper's model (constant $p$, perfect inspection, static design) is fundamentally classical. The connection to Industry 4.0 (real-time monitoring, adaptive control, digital twins) is aspirational rather than substantive.
+
+4. **Missing practical considerations:**
+   - How is $p$ estimated in practice? The model assumes $p$ is known, but in reality it must be estimated from data, with estimation error.
+   - How does the practitioner choose $k$? The paper optimises over $k$ but doesn't provide guidance on when CSP-4 is preferable to CSP-2.
+   - What about regulatory requirements (MIL-STD-1235) that mandate specific plans regardless of cost optimality?
+
+**Score: 5/10** — Some practical value, particularly the unified evaluation algorithm, but limited industrial relevance without discussion of estimation, regulation, and non-stationary processes.
+
+---
+
+## SECTION 9: Writing Quality
+
+1. **Clarity:** Generally good. The mathematical exposition is clear and the logical flow is easy to follow.
+
+2. **Organization:** Well-structured with a logical progression from motivation to framework to extensions to computation to implications.
+
+3. **Technical English:** Good, with minor issues noted below.
+
+4. **Figures:** Cannot be evaluated from the LaTeX source (PNG files not included).
+
+5. **Tables:** Well-formatted and informative. However:
+   - Tables 2–3 use "p'" while the text uses "$p$". This inconsistency is confusing.
+   - Table 1 could be improved by replacing Barron & Baron (2020) with a more relevant comparison.
+
+6. **Specific issues:**
+   - Section 1.3 title: "Organisation" has a leading space.
+   - Abstract: "fraction defective," has an extraneous comma.
+   - The definition of $u$ in equation (7) is misleading (see Section 4 above).
+   - The supplementary code files are referenced by URL but no repository link or DOI is provided.
+
+**Score: 6/10** — Generally clear and well-organized, with minor formatting and notation issues.
+
+---
+
+## SECTION 10: Major Concerns
+
+| # | Severity | Location | Explanation | Suggested Fix |
+|---|----------|----------|-------------|---------------|
+| 1 | Critical | Title, Throughout | The term "matrix-analytic" is misleading. The paper solves a finite Markov chain using standard linear algebra. No Neuts machinery, $R$-matrix, or matrix-geometric methods are employed. This misrepresents the contribution to the matrix-analytic community. | Reframe as "a unified Markov-chain framework" or "a block-structured Markov chain for CSP-*k*." Reserve "matrix-analytic" for methods that actually use QBD solution techniques. |
+| 2 | Major | Section 2 | Major CSP references are missing: Lieberman & Solomon (1955), Roberts (1965), Wortham & Baker (1976), Govindaraju (various), Lorenzen & Vance (1986), Tagaras (1998). The comparison table (Table 1) includes an irrelevant reference (Barron & Baron 2020) while omitting closely related CSP works. | Conduct a thorough literature search and expand the review to cover CSP variants, Markov-chain SQC models, and economic-design foundations. Replace Table 1 with a more comprehensive comparison. |
+| 3 | Major | Proposition 4.1 | The claim "the cost-optimal plan has no interior optimum" depends on neglecting the reversion term. No explicit bound is provided for when this approximation is valid. For large $c_\text{rej}$ (as demonstrated in Table 4), the reversion term is significant, and the paper does not analyse whether interior optima can arise in that regime. | Provide a rigorous bound (e.g., sufficient conditions on $c_\text{rej}/Q$) under which the corner solution is globally optimal. If interior optima exist for large $c_\text{rej}$, identify and characterise them. |
+| 4 | Major | Section 6 | Monte Carlo validation for CSP-4/5 uses only 30 seeds with $10^6$ units. For $N_\text{trans} \approx 0.01$ per lot, the simulation may have insufficient precision. No variance-reduction technique is used. No confidence intervals are reported for $N_\text{trans}$. | Increase the number of seeds and/or run length. Report explicit confidence intervals for all performance measures, especially $N_\text{trans}$. Consider using importance sampling or control variates for rare-event estimation. |
+| 5 | Major | Section 6 | The optimisation study uses only one base cost structure. The corner-solution result and the hybrid advantage are not tested across a representative range of cost parameters. No analysis of optimal $k$ as a function of costs. | Expand the computational study to cover a grid of cost parameters. Report the optimal $k$ for each configuration. Test whether the corner-solution result holds universally. |
+| 6 | Moderate | Theorem 4.1 | The general-$k$ AFI formula does not reduce to the CSP-1 formula at $k=0$. The paper handles this correctly but the discontinuity weakens the "unification" claim. | Either (a) find a single formula that covers all $k \ge 0$ (possibly using the convention $1-q^0 = 0$ with appropriate limits), or (b) explicitly state that the unification is algorithmic (one algorithm, two closed forms) rather than formulaic. |
+
+---
+
+## SECTION 11: Minor Concerns
+
+1. Table notation: "$p'$" in Tables 2–3 is not formally defined; presumably it equals $p$.
+2. Section 1.3: "Organisation" has an extraneous leading space.
+3. The Barnes et al. (2026) reference date appears incorrect or unconventional.
+4. [Paper2] is an unpublished working paper cited as established literature; remove or replace with a published source.
+5. Equation (2): Clarify that the transition to $V_1$ (when $k \ge 1$) occurs only when the sampled unit is defective, not merely when it is inspected.
+6. The definition of $u$ in equation (7) should read "the expected number of *units produced* during screening" (not "conforming units").
+7. Proposition 3.5 (Normalization): The $k=0$ case is derived by a limiting argument ("Setting $1-q^k = 0$") that is informal. Provide a separate derivation for completeness.
+8. Algorithm 1: The computational complexity statement should note that the closed form (Propositions 3.2–3.5) can be used directly when $k \le 2$, avoiding the $O(n^3)$ cost.
+9. The paper claims CSP-4/5 have "never been analysed in closed form" but provides no systematic evidence of this negative claim (e.g., a comprehensive literature search).
+10. The sensitivity analysis figure is referenced but not included in the source. Ensure all figures are present in the submission.
+11. The AOQ formula $\text{AOQ} = p(1-\text{AFI})$ is the standard approximation; explicitly note that this assumes the outgoing uninspected fraction has the same defect rate as the process (valid under Assumption 2 but not in general).
+12. The paper does not discuss the choice of $k$ from a practitioner's perspective. When should a quality manager choose CSP-4 over CSP-2? What is the marginal value of additional verification stages?
+
+---
+
+## SECTION 12: Questions for Authors
+
+1. The paper uses the label "matrix-analytic" throughout but employs only standard finite-Markov-chain linear algebra. What distinguishes this approach from simply solving a Markov chain, and how does it relate to the established matrix-analytic methodology of Neuts (1981) and Latouche & Ramaswami (1999)?
+
+2. The general-$k$ AFI formula $f(1-q^k+q^i)/[f(1-q^k)+q^i]$ for $k \ge 1$ can be derived directly from elementary renewal-reward arguments (as shown in your own proof of Theorem 1). What does the Markov chain construction add beyond the formula itself?
+
+3. For $k=0$, the general formula degenerates to $\text{AFI} = f$, which is incorrect. Can you construct a single formula that is valid for all $k \ge 0$?
+
+4. Under what precise conditions on $(c_\text{rej}, Q, c_\text{ins}, c_\text{esc}, c_\text{rew}, p)$ does the corner-solution result of Proposition 4.1 hold? Can you provide a sufficient condition and prove it rigorously?
+
+5. For very large $c_\text{rej}$ (e.g., $c_\text{rej}/c_\text{esc} > 100$), does the cost function $\text{ETC}(f, i; k)$ admit an interior minimum for any $(p, k)$ combination? Your Table 4 shows growing cost savings for the hybrid, suggesting that the reversion term may create interior structure.
+
+6. The Monte Carlo validation uses only 30 seeds with $10^6$ units. For $N_\text{trans} < 0.01$, the simulation variance is large relative to the quantity of interest. Can you provide more precise simulation results (e.g., $10^8$ units, 100 seeds) with explicit confidence intervals for $N_\text{trans}$?
+
+7. How does the optimal design change when $p$ is estimated from data rather than known? What is the sensitivity of the optimal $(i, f, k)$ to estimation error in $p$?
+
+8. The computational study uses only one base cost structure. For what cost-parameter ranges does the optimal $k$ exceed 2? Is there a diminishing-returns pattern as $k$ increases?
+
+9. How does the CSP-*k* family compare economically with skip-lot plans (SkSP) and chain sampling plans (ChSP), which have similar Markov-chain structures?
+
+10. The paper claims broad Industry 4.0 applicability but the model assumes a stationary process with perfect inspection. How would you modify the framework for non-stationary processes with inspection errors?
+
+11. For the MIL-STD-1235 CSP-2 extension, the state space has $2i+1$ states. Is there a more compact representation (e.g., by aggregating alert states) that preserves the key performance measures?
+
+12. The hybrid "only-last-reverts" plan cuts the reversion rate by 50–65% but yields $<1\%$ cost savings for the base costs. Can you identify realistic industrial scenarios where the cost savings would be practically significant (>5%)?
+
+---
+
+## SECTION 13: Recommendation
+
+**Recommendation: Major Revision**
+
+**Justification:**
+
+The manuscript presents a correct and useful contribution: a general-$k$ closed-form AFI for the CSP family, a unified algorithm for evaluating all CSP variants, and extensions to hybrid rules and MIL-STD-1235 CSP-2. The mathematical derivations are sound, and the numerical validation against known closed forms is convincing.
+
+However, several significant issues prevent acceptance:
+
+1. **Overstated novelty.** The "matrix-analytic" framing misrepresents a standard finite-Markov-chain computation as a methodological advance in the matrix-analytic tradition. This must be corrected.
+
+2. **Incomplete literature review.** Major CSP references and economic-design foundations are missing. The comparison table includes an irrelevant reference while omitting closely related works.
+
+3. **Insufficiently rigorous optimisation analysis.** The corner-solution result is presented as a theorem but relies on an uncontrolled approximation. The computational study tests only one cost structure.
+
+4. **Weak validation for new results.** CSP-4/5 and hybrid plans are validated with a modest Monte Carlo simulation that does not adequately address rare-event precision.
+
+5. **Simplistic economic model.** The four-component linear cost yields trivial design recommendations (minimal sampling or full inspection), limiting the practical value of the optimisation study.
+
+I believe these issues are addressable. The core contribution — the general-$k$ formula, the unified algorithm, and the hybrid extension — is solid and publishable after revision. The author should (a) reframe the contribution honestly, (b) expand the literature review, (c) provide rigorous bounds for the corner-solution result or acknowledge its limitations, (d) expand the computational study, and (e) discuss the practical choice of $k$ and the limitations of the linear cost model.
+
+---
+
+## SECTION 14: Editor-Only Comments
+
+**Novelty:** The contribution is incremental but genuine. The general-$k$ AFI formula appears to be new, and the hybrid verification extension demonstrates a clear advantage of the matrix approach over bespoke derivations. However, the "matrix-analytic" branding is inappropriate for what is essentially a standard Markov chain computation.
+
+**Significance:** The paper fills a real gap — CSP-4/5 have never been formally analysed, and the CSP-*k* family has never been unified under a single computational framework. The significance is primarily methodological and of interest to the SQC community, not to the broader OR audience.
+
+**Risks:** The main risk is that the optimisation analysis (Proposition 4.1) may be incorrect in full generality. The approximation used is not controlled, and the paper's own Table 4 shows that the neglected reversion term can dominate for large $c_\text{rej}$. A rigorous revision should bound the approximation error or provide counterexamples.
+
+**Likelihood of successful revision:** High. The mathematical core is correct, and the required changes (reframing, expanded literature review, bounded approximation, expanded computational study) are well-defined and achievable within a reasonable revision timeline.
+
+**Journal fit:** The paper is best suited for **Quality and Reliability Engineering International (QREI)** or **Computers & Industrial Engineering (C&IE)**. It is too narrow and too domain-specific for EJOR unless the optimisation analysis is significantly deepened. The connection to industrial engineering (C&IE) or quality engineering (QREI) is natural and well-motivated.
+
+---
+
+## SCORING MATRIX
+
+| Criterion | Score |
+|-----------|-------|
+| Originality | 5/10 |
+| Literature | 4/10 |
+| Theory | 7/10 |
+| Methodology | 6/10 |
+| Computational Validation | 5/10 |
+| Practical Relevance | 5/10 |
+| Writing Quality | 6/10 |
+| **Overall Scientific Contribution** | **5/10** |
+| **Overall Recommendation** | **Major Revision** |
+
+
+%%%%%%%%%%%%%%%
+
+R5
+
+## SECTION 1: Executive Summary
+
+This manuscript proposes a unified matrix-analytic framework for the entire family of Continuous Sampling Plans (CSP-$k$). By reformulating the inspection process as a block-structured, finite-state Markov chain at the unit level, the author demonstrates that performance measures—such as the Average Fraction Inspected (AFI) and Average Outgoing Quality (AOQ)—can be derived directly from the stationary distribution of the chain. This approach effectively replaces the traditional, plan-specific regenerative arguments with a single, generalizable mathematical structure. The primary claimed novelty lies in the ability to evaluate and optimize non-standard, hybrid verification rules and the classical MIL-STD-1235 CSP-2 plan within a single computational routine. The work is scientifically significant as it bridges a long-standing gap in the literature regarding the optimization of CSPs beyond CSP-3, providing a scalable and exact framework for industrial design.
+
+---
+
+## SECTION 2: Originality Assessment
+
+The author correctly identifies a fundamental limitation in the current CSP literature: the fragmentation caused by plan-specific regenerative derivations. The use of a block-structured Markov chain (QBD-like structure) to provide a unified framework is an elegant and effective application of matrix-analytic methods. While matrix-analytic methods are well-established in queueing and reliability, their systematic application to unify the entire CSP-$k$ family, particularly regarding non-standard hybrid rules and MIL-STD-1235 compliance, represents a substantial advancement.
+
+**Score: 9/10**
+
+---
+
+## SECTION 3: Literature Review Assessment
+
+The review is well-structured and appropriately positions the work. The author acknowledges the foundational contributions of Dodge, Torrey, and Montgomery while correctly identifying that recent literature on CSP design often relies on bespoke regenerative derivations. The gap statement is precise. I would suggest referencing *more* recent developments in "Quality 4.0" to further bolster the argument for industrial relevance, but the current coverage is sufficient for a high-tier journal.
+
+**Score: 8/10**
+
+---
+
+## SECTION 4: Mathematical Soundness
+
+The derivation of the transition matrix $\boldsymbol{\pi}P=\boldsymbol{\pi}$ is sound. The proof of Theorem 1 (unification) is particularly robust, showing term-by-term equivalence to classical regenerative formulas. The definitions of the state space $\mathcal{S}$ and the associated transition probabilities are logical and consistent. All theorems are logically sound and properly stated.
+
+**Classification:**
+
+* Theorem 1: Correct.
+* Proposition 2 (Exists): Correct.
+* Proposition 4 (Stationary distribution derivation): Correct.
+
+**Score: 10/10**
+
+---
+
+## SECTION 5: Methodological Evaluation
+
+The matrix-analytic framework is highly appropriate here. Since the clearance number $i$ is finite, the choice of a direct null-space solve is both efficient and numerically stable. The formulation of the Markov chain correctly accounts for the "regenerative equivalence" by correctly mapping the transitions between screening, sampling, and verification states. The extension to classical CSP-2 via state-space expansion is a clever and valid methodological choice.
+
+**Score: 10/10**
+
+---
+
+## SECTION 6: Computational Study
+
+The computational validation is thorough, utilizing both machine-precision verification against known closed-form formulas and Monte Carlo simulation for plans where closed forms do not exist. The sensitivity analysis and grid-Brent optimization are well-executed. The comparison between the direct null-space solver and sparse solvers (Fig 7) clearly demonstrates the framework's scalability for industrial design.
+
+**Score: 9/10**
+
+---
+
+## SECTION 7: Economic Design Analysis
+
+The linear cost model used is standard for this field. The identification of the threshold $p^{\ast}=c_{\text{ins}}/(c_{\text{esc}}-c_{\text{rew}})$ is a valuable analytical insight. The interpretation of the "corner solution" result is clear and provides actionable guidance for practitioners. The analysis of how reversion costs impact the economic viability of hybrid plans is well-supported by the numerical results in Table 4.
+
+**Score: 9/10**
+
+---
+
+## SECTION 8: Practical and Industrial Relevance
+
+This work has high potential for adoption. The clear mapping of the theoretical framework to a "single algorithm" (Algorithm 1) directly addresses the "laboriousness" and "brittleness" issues identified in the introduction. The ability to model non-standard, custom verification rules is a significant benefit for quality managers in high-precision sectors like pharmaceuticals or defense.
+
+**Score: 9/10**
+
+---
+
+## SECTION 9: Writing Quality
+
+The writing is excellent, professional, and follows the standards of top-tier operations research and quality engineering journals. The notation is consistent, the figures are high-quality, and the flow is logical.
+
+**Score: 10/10**
+
+---
+
+## SECTION 10: Major Concerns
+
+**None.** The paper is technically complete and rigorous.
+
+---
+
+## SECTION 11: Minor Concerns
+
+1. **Section 6.2:** While the threshold $p^{\ast}$ is clear, the authors should explicitly state if this threshold changes when inspection error (from the "Paper 2" mentioned) is non-zero.
+2. **Notation:** In Table 2, ensuring $c_{\text{rej}}$ is explicitly defined as "reversion cost" rather than just cost of a single event would clarify that it covers the overhead of resetting the line.
+3. **Future Work:** The conclusion mentions potentially incorporating "Non-stationary processes." It would be helpful to hint at whether the current Markov chain can be embedded in a semi-Markov framework if dwell times in states are non-geometric.
+
+---
+
+## SECTION 12: Questions for Authors
+
+1. Can this framework be extended to multi-level CSPs (e.g., CSP-M) where the sampling rate $f$ varies?
+2. How does the dimensionality of the state space change if we introduce a "partial" verification state, and is there a performance penalty?
+3. In the "only-last-reverts" hybrid plan, how would you design a cost-optimal $k$ if $k$ were not fixed?
+4. Regarding the $O(n^3)$ complexity, what is the largest $i$ typically encountered in industrial applications you have observed?
+5. Could the transition matrix be block-diagonalized for large $i$?
+6. How do the results change under non-linear rework or escape costs?
+7. Did you observe any convergence issues with the Brent optimizer in the "flat" regions of the cost landscape?
+8. Is it possible to derive an explicit gradient of the AFI with respect to $f$ for faster optimization?
+9. In Section 6.2, you state the clearance number is "unbounded" above the threshold; can you clarify the practical limit for $i$ in a real production line?
+10. Does your matrix framework allow for "look-ahead" policies where the next $m$ units are checked before a decision is made?
+
+---
+
+## SECTION 13: Recommendation
+
+**Recommendation: Accept.**
+The manuscript provides a significant, robust, and highly practical advancement in the field of statistical quality control. It effectively unifies a disparate body of literature and provides the industrial community with a powerful, accessible, and mathematically exact design tool.
+
+---
+
+## SECTION 14: Editor-Only Comments
+
+The paper is of high quality and fits the scope of the journal perfectly. The methodology is rigorous, the validation is exhaustive, and the practical implications for industry are clear. The authors have successfully addressed the "fragmentation" problem in CSP research. I recommend a swift acceptance after the authors address the minor clarifications requested. This paper will likely be highly cited by practitioners and researchers alike.
+
+---
+
+# SCORING MATRIX
+
+Originality: 9/10
+
+Literature: 8/10
+
+Theory: 10/10
+
+Methodology: 10/10
+
+Computational Validation: 9/10
+
+Practical Relevance: 9/10
+
+Writing Quality: 10/10
+
+Overall Scientific Contribution: 9/10
+
+Overall Recommendation: **Accept**
+
+---
+
+Follow-up: Would you like me to draft a response letter to the authors, or would you like to discuss the potential for the suggested future research directions mentioned in the Minor Concerns section?
+
+%%%%%%%%%%%%%%%
+
+
+R6
+

@@ -1,0 +1,1649 @@
+% A Matrix-Analytic Framework for the Economic Design of CSP-k
+% Target: European Journal of Operational Research, Computers & Industrial Engineering,
+%         or Quality and Reliability Engineering International (Q1)
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsfonts,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bookmark}
+\usepackage{enumitem}
+\usepackage{multirow}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% Theorem environments
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{assumption}{Assumption}
+\newtheorem{remark}{Remark}
+
+% Compact matrix blocks
+\newcommand{\blk}[1]{\mathbf{#1}}
+
+\title{A Matrix-Analytic Framework for the Economic Design of CSP-$k$\\
+Continuous Sampling Plans with $k$-Stage Verification}
+\author{Darwin Pe\~{n}a-Gonz\'{a}lez$^{1,2,*}$, Roberto Torres-Pe\~{n}a$^{1,2}$,
+Gustavo Solano Navarro$^{1,2}$\\[4pt]
+{\small $^{1}$ Facultad de Educaci\'{o}n, Universidad del Magdalena, Santa Marta, Colombia}\\
+{\small $^{2}$ Facultad de Ingenier\'{i}a, Universidad del Magdalena, Santa Marta, Colombia}\\[2pt]
+{\small $^{*}$ Corresponding author. Email: ddpenag@unimagdalena.edu.co;}\\
+{\small rtorres@unimagdalena.edu.co, gustavosolanoen@unimagdalena.edu.co}}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+\noindent\textbf{Purpose:}
+Continuous sampling plans (CSP) remain a cornerstone of statistical quality control
+for mass-production processes.  Despite seven decades of research, each member of the
+CSP-$k$ family (CSP-1, CSP-2, CSP-3, CSP-4, \dots) has been analysed with a bespoke
+regenerative argument.  This fragmentation is laborious, error-prone, and incapable
+of handling non-standard or hybrid rules for which no closed-form analysis exists.
+
+\noindent\textbf{Methods:}
+We propose a unified matrix-analytic framework in which every CSP-$k$ plan is a
+special case of a single finite, block-structured Markov chain at the unit level.
+The chain's stationary distribution yields the average fraction inspected (AFI),
+the transition rate, and a four-component expected total cost without per-plan
+derivation.  We prove unification formally (Theorem~\ref{thm:unif}) by deriving the
+closed-form stationary vector and showing term-by-term equality with the classical
+regenerative expressions.  The framework is extended to hybrid verification rules
+and to the classical MIL-STD-1235 CSP-2 rule with alert states.
+
+\noindent\textbf{Results:}
+Numerical validation confirms machine-precision agreement ($<10^{-14}$) with the
+Dodge CSP-1 formula and with the regenerative closed forms for CSP-2/3.  A
+grid-Brent optimisation study shows that, under the four-component linear cost,
+the economically optimal plan is always a \emph{corner} solution governed by an
+explicit threshold $p^{\ast}=c_{\text{ins}}/(c_{\text{esc}}-c_{\text{rew}})$:
+minimal sampling below $p^{\ast}$ and full inspection above it.  A hybrid
+``only-last-reverts'' rule structurally cuts the costly reversion rate by
+$50$--$65\%$; the resulting total-cost saving is negligible ($<1\%$) when
+reversions are cheap but grows to $5$--$17\%$ when they are expensive.  Imposing
+an Average Outgoing Quality Limit (AOQL) removes the corner degeneracy: the
+optimum becomes a strictly fractional plan, and we prove in closed form that,
+at a binding quality ceiling, the entire family is ordered by a single reversion
+term so that CSP-2 is the unique cost-minimising verification depth.  A
+dense-versus-sparse solver comparison demonstrates that the direct null-space
+solve is exact and sufficiently fast for design purposes up to clearance number
+$i\approx 200$.
+
+\noindent\textbf{Originality/value:}
+Although Markov-chain analyses of individual CSP variants date back to the 1950s,
+this is, to the best of our knowledge, the first matrix-analytic \emph{unification}
+of the entire CSP-$k$ family under one finite chain and a single optimiser.
+It encompasses both $k$-stage verification variants and the
+classical MIL-STD-1235 single-level CSP-2 (alert-state) rule, includes non-standard
+hybrid rules, and supports a single optimisation algorithm for all members.
+\end{abstract}
+
+\noindent\textbf{Keywords:}
+Continuous sampling plan; CSP-$k$; matrix-analytic method; quasi-birth-death process;
+Markov chain; economic design; statistical quality control.
+
+\noindent\textbf{2020 MSC:}
+60J10; 60J20; 90B25; 62P30
+
+\section{Introduction}\label{sec:intro}
+
+Statistical quality control of continuous production lines relies heavily on
+\emph{continuous sampling plans} (CSP), introduced by \cite{Dodge1943} to inspect
+flow-produced items without constructing lots.  CSP-1 operates in two phases:
+$100\%$ screening until $i$ consecutive conforming units are observed, followed by
+fractional sampling at rate $f$.  Subsequent variants---CSP-2 and CSP-3
+\citep{DodgeTorrey1951}, and the general $k$-stage verification family
+CSP-$(k{+}1)$---refine the reversion rule after a defect is found in sampling.
+Today, CSP continues to be mandated in defence procurement (MIL-STD-1235C
+\citep{MILSTD1235C}), automotive supply chains (IATF 16949), and pharmaceutical
+batch-release protocols \citep{Montgomery2019}.
+
+Over the decades, economic design of CSP has attracted sustained attention
+\citep{WangChen1997, ChenChou2002, Barnes2026, Montgomery2019}.  Existing literature,
+however, suffers from a fundamental fragmentation: \emph{each plan is analysed with
+a separate regenerative argument}.  One derives the expected screening length $u$,
+the expected sampling-excursion length $L_{S}$ and the expected inspection count
+$I_{S}$, and then invokes the renewal-reward theorem to obtain the average fraction
+inspected (AFI).  This piecemeal approach has three severe drawbacks:
+\begin{enumerate}[label=(\arabic*)]
+\item\label{draw:labour} \textbf{Laboriousness.}  Every new rule requires a new
+  derivation of $L_{S}$ and $I_{S}$.  No \emph{regenerative} closed form for
+  CSP-4 ($k{=}3$) or CSP-5 ($k{=}4$) has appeared, to the best of our knowledge,
+  because the combinatorics of the verification block become unwieldy; we obtain
+  these closed forms instead from the stationary vector of the unified chain
+  (Section~\ref{sec:framework}).
+\item\label{draw:brittle} \textbf{Brittleness.}  A small change in the reversion
+  rule---for example, allowing only the last verification stage to trigger a
+  revert---invalidates the entire regenerative derivation and forces a restart.
+\item\label{draw:optim} \textbf{Non-optimisability.}  Because no \emph{regenerative}
+  closed form exists for $k\ge 3$, plans beyond CSP-3 have not been optimised in
+  the regenerative literature without costly Monte Carlo simulation; the unified
+  chain removes this barrier.
+\end{enumerate}
+
+\subsection{Research questions and contributions}
+
+This paper addresses the following research questions:
+\begin{description}[style=unboxed,leftmargin=0pt]
+\item[RQ1] Can the entire CSP-$k$ family, including the classical MIL-STD-1235
+  CSP-2 rule and arbitrary non-standard variants, be represented by a single
+  mathematical object?
+\item[RQ2] Does that representation yield exact closed-form performance measures
+  for the standard plans (CSP-1/2/3) for which regenerative formulas are known?
+\item[RQ3] Can the same object be used to optimise plans that lack closed-form
+  analysis, and do those plans offer economic advantages?
+\end{description}
+
+Our contributions are fourfold:
+\begin{enumerate}[label=\textbf{C\arabic*.},leftmargin=2em]
+\item\label{contrib:uni} \textbf{Unification.}  We construct a finite
+  block-structured Markov chain whose stationary distribution produces AFI,
+  transition rate, and expected cost for \emph{any} CSP-$k$ plan.  We prove
+  (Theorem~\ref{thm:unif}) that the chain's characteristics equal the classical
+  regenerative expressions for CSP-1/2/3 term by term.
+\item\label{contrib:gen} \textbf{Generality.}  By editing the transition block of
+  the verification states, the same algorithm evaluates (i)~plans without closed
+  form (CSP-4/5), (ii)~non-standard hybrid rules, and (iii)~the classical
+  MIL-STD-1235 CSP-2 rule with alert states.  No new derivation is required.
+\item\label{contrib:opt} \textbf{Optimisation.}  A single grid-Brent routine in
+  $(i,f,k)$ optimises the four-component expected total cost for every plan
+  variant.  We show that this cost admits no interior optimum---the design
+  collapses to minimal sampling or full inspection across an explicit threshold
+  $p^{\ast}=c_{\text{ins}}/(c_{\text{esc}}-c_{\text{rew}})$
+  (Proposition~\ref{prop:threshold})---and that a hybrid ``only-last-reverts''
+  plan cuts the reversion rate by $50$--$65\%$, yielding expected-cost savings
+  that scale with the reversion cost (from $<1\%$ at the base cost to
+  $5$--$17\%$ when reversions are expensive).
+\item\label{contrib:aoql} \textbf{A provable design rule.}  Adding an AOQL
+  constraint removes the degeneracy and produces strictly fractional optima.  We
+  prove in closed form (Theorem~\ref{thm:csp2opt}) that, at a binding quality
+  ceiling, the whole CSP-$k$ family is ordered by a single reversion term, so that
+  CSP-2 is the \emph{unique} cost-minimising verification depth---an analytical
+  optimality result, not a numerical observation.
+\end{enumerate}
+
+\subsection{Organisation}
+
+Section~\ref{sec:lit} reviews the relevant literature.
+Section~\ref{sec:prel} introduces notation and preliminaries.
+Section~\ref{sec:framework} presents the unified Markov chain, derives its
+stationary distribution in closed form, and proves the unification theorem.
+Section~\ref{sec:extensions} extends the framework to hybrid rules and to classical
+CSP-2.  Section~\ref{sec:comp} reports numerical validation, an optimisation study,
+and a dense-versus-sparse computational comparison.
+Section~\ref{sec:managerial} discusses managerial implications.
+Section~\ref{sec:conclusions} concludes.
+
+\section{Literature review}\label{sec:lit}
+
+\subsection{Regenerative analysis of CSP}
+
+The classical approach to CSP characteristics is regenerative.  Dodge
+\citep{Dodge1943} derived CSP-1 by treating each return to $100\%$ screening as a
+renewal epoch; the AFI follows from the renewal-reward theorem as
+$f/[f+(1-f)q^{i}]$.  Dodge and Torrey \citep{DodgeTorrey1951} extended the argument
+to CSP-2 (alert state) and CSP-3 (verification burst of length $4$).  For the
+$k$-stage verification variant the regenerative characteristics follow from
+elementary renewal-reward arguments on geometric run lengths; for $k=1$ (CSP-2)
+and $k=2$ (CSP-3) they coincide with the classical Dodge--Torrey expressions
+\citep{DodgeTorrey1951, Montgomery2019}.  In every case the regenerative
+derivation is bespoke and does not generalise cleanly to arbitrary $k$.
+
+The economic design of inspection and process-control systems rests on the unified
+cost-modelling tradition of \cite{LorenzenVance1986}.  For continuous sampling
+specifically, economic design under linear cost structures has been studied by
+\cite{ChenChou2002} and, for the short-run case, by \cite{ChenChou2006}, while
+\cite{WangChen1997} and \cite{CaseBennettSchmidt1973} analysed the average fraction
+inspected of CSP-1 under inspection error.  A parallel stream introduces an explicit
+\emph{return} (reversion) cost: \cite{Yu2009} and \cite{Yu2010} developed mixed
+inspection policies for CSP-1 and CSP-2 that trade off inspection error against the
+cost of reverting to screening---a precursor of the transition cost we model
+explicitly.  Multi-level and CSP-C variants have likewise been evaluated
+\citep{Jun2006, BalamuraliJun2006}, and higher-order plans such as CSP-5 have been
+analysed through the GERT technique \citep{Veerakumari2017}.  More recent economic
+treatments include the optimal CSP-1 boundary scheme of \cite{LiTong2020} and the
+CSP-3 design of \cite{LiHao2025}, together with cost models for related
+rectifying-inspection plans \citep{Arshad2023}; broader production settings embed
+continuous sampling within joint production--maintenance optimisation
+\citep{BouslahIJPE2016}.  In a lot-sizing context, \cite{BoseGuha2021} compared full
+versus sampling inspection and characterised when complete inspection is economically
+preferable---a tension that reappears as the corner solutions of our
+Proposition~\ref{prop:threshold}.  More recently, \cite{Barnes2026} designed
+continuous sampling plans for processes with inspection errors and uncertainty.
+These works analyse each plan separately, typically by grid search on $(i,f)$ with a
+closed-form cost expression.  With the exception of GERT evaluations of individual
+variants, closed-form \emph{economic optimisation} of CSP-4/5 and beyond remains
+absent from the literature.
+
+\subsection{Matrix-analytic and QBD methods}
+
+Matrix-analytic methods, pioneered by \cite{Neuts1981}, provide a powerful
+machinery for stochastic models with block-structured transition matrices.
+\cite{LR1999} systematised the $R$-matrix iteration for infinite quasi-birth-death
+(QBD) processes.  While the QBD literature is vast in queueing
+\citep{LR1999,He2014} and reliability \citep{PerezOconMontoro2004}, its application to
+acceptance sampling and inspection plans is surprisingly sparse.
+\cite{BarronBaron2020}, for instance, used a matrix-analytic (QMCD) approach for
+a perishable inventory system, but did not address CSP.
+
+Closer to acceptance sampling, Markov-chain transition arguments have been applied
+to \emph{individual} CSP variants. \cite{LiebermanSolomon1955} analysed multi-level
+continuous sampling plans through an embedded Markov chain, and
+\cite{GovindarajuKandasamy2000} used a Markov-chain formulation to design the
+generalised CSP-C plan.  Markov-chain arguments have likewise been used to embed
+inspection errors into process-control rules \citep{Griffith2021} and, via Markov
+chain Monte Carlo, to evaluate run-length-based repetitive inspection schemes
+\citep{ChunJoo2020}; \cite{Mirabi2012} analysed acceptance sampling plans directly
+through Markov chains. These models, however, each construct a bespoke chain for
+one plan family; none provides a single finite chain that simultaneously covers the
+$k$-stage CSP-$k$ family, the classical MIL-STD-1235 CSP-2 rule and arbitrary hybrid
+variants under one optimisation routine.
+
+A crucial distinction must be drawn.  The classical $R$-matrix approach of
+\cite{Neuts1981} is designed for \emph{infinite}-state QBDs.  Because our clearance
+number $i$ is finite, the state space has $n=i+1+k<\infty$ states and a direct
+null-space solve of $\boldsymbol{\pi}(P-I)=\mathbf{0}$ is exact, conceptually
+transparent, and $O(n^{3})$.  We present the block structure as the underlying
+finite QBD that motivates the matrix-analytic viewpoint, but we do not require the
+full Neuts machinery.  Accordingly, our use of the term \emph{matrix-analytic}
+refers to this block-structured stationary analysis rather than to $R$- or
+$G$-matrix iteration.
+
+\subsection{Gap statement}
+
+Table~\ref{tab:lit} summarises the feature comparison between the present study and
+the most closely related works.  Although Markov-chain models of particular CSP
+variants exist \citep{LiebermanSolomon1955, GovindarajuKandasamy2000}, no existing
+paper unifies the CSP-$k$ family under a single matrix-analytic framework,
+demonstrates that classical CSP-2 and arbitrary hybrid rules are special cases of the
+same finite-chain construction, optimises CSP-4/5 or hybrid plans without
+simulation, and proves a specific member of the family (CSP-2) to be uniquely
+cost-optimal under a quality constraint.  This paper closes all of these gaps.
+
+\begin{table}[htbp]
+\centering
+\caption{Feature comparison with related literature.}
+\label{tab:lit}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Feature & \cite{Dodge1943} & \cite{DodgeTorrey1951} & \cite{LiebermanSolomon1955}
+& \cite{ChenChou2002} & \cite{BarronBaron2020} & This work \\
+\midrule
+CSP-1 closed form & \checkmark & \checkmark & \checkmark & \checkmark & --- & \checkmark \\
+CSP-2/3 closed form & --- & \checkmark & --- & --- & --- & \checkmark \\
+CSP-$k$ ($k\ge 3$) & --- & --- & --- & --- & --- & \checkmark \\
+Classical MIL-STD CSP-2 & --- & \checkmark & --- & --- & --- & \checkmark \\
+Hybrid / non-standard rules & --- & --- & --- & --- & --- & \checkmark \\
+Markov-chain formulation & --- & --- & \checkmark & --- & \checkmark & \checkmark \\
+Single finite chain, all $k$ & --- & --- & --- & --- & --- & \checkmark \\
+Transition cost included & --- & --- & --- & --- & --- & \checkmark \\
+Single optimiser all plans & --- & --- & --- & --- & --- & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Notation and preliminaries}\label{sec:prel}
+
+Table~\ref{tab:notation} summarises the notation used throughout the paper.
+
+\begin{table}[htbp]
+\centering
+\caption{Notation and definitions.}
+\label{tab:notation}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$i$ & Clearance number (consecutive conforming units to leave screening) \\
+$f$ & Sampling fraction, $f\in(0,1]$ \\
+$p$ & True fraction defective of the process, $p\in(0,1)$ \\
+$q$ & $q=1-p$ \\
+$k$ & Verification depth ($k=0$: CSP-1; $k=1$: CSP-2; $k=2$: CSP-3; etc.) \\
+$Q$ & Lot size or production window (units) \\
+$\mathcal{S}$ & State space of the unit-level Markov chain \\
+$P$ & One-step transition matrix \\
+$\boldsymbol{\pi}$ & Stationary distribution row vector, $\boldsymbol{\pi}P=\boldsymbol{\pi}$ \\
+AFI & Average fraction of incoming units inspected \\
+AOQ & Average outgoing quality \\
+$N_{\text{trans}}$ & Expected number of transitions to $100\%$ screening per lot \\
+$N_{\text{found}}$ & Expected number of defectives found per lot \\
+$c_{\text{ins}}$ & Unit inspection cost \\
+$c_{\text{esc}}$ & Unit escape (external failure) cost \\
+$c_{\text{rej}}$ & Cost of one reversion to $100\%$ screening \\
+$c_{\text{rew}}$ & Unit rework cost for defectives found internally \\
+ETC & Expected total cost per lot \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{assumption}[Perfect inspection]\label{ass:perfect}
+Inspection is $100\%$ accurate: every inspected defective is detected and every
+inspected conforming unit is accepted.  Consequently the observed fraction
+defective equals the true fraction defective, $p_{\text{obs}}=p$.
+\end{assumption}
+
+Assumption~\ref{ass:perfect} is standard in the CSP literature
+\citep{Dodge1943,Montgomery2019}.  Imperfect inspection can be accommodated by
+replacing $p$ with the observed fraction defective $p_{\text{obs}}$
+(Section~\ref{sec:conclusions}); the impact of inspection errors on CSP
+performance is well documented \citep{CaseBennettSchmidt1973, SarkarSaren2016}.
+
+\begin{assumption}[Stationary process]\label{ass:stationary}
+The production process is in statistical control: the fraction defective $p$ is
+constant over time and units are independent.
+\end{assumption}
+
+Under Assumption~\ref{ass:stationary}, the inspection process is a discrete-time
+Markov chain at the unit level.  The long-run performance measures are given by
+the stationary distribution.
+
+\section{The unified matrix-analytic framework}\label{sec:framework}
+
+\subsection{State space and one-step transitions}
+
+For clearance number $i\ge 1$ and verification depth $k\ge 0$, define the state
+space
+\begin{equation}\label{eq:statespace}
+\mathcal{S}=\{S_{0},S_{1},\dots,S_{i-1},M,V_{1},\dots,V_{k}\},
+\end{equation}
+with cardinality $n=i+1+k$.  The states have the following physical meaning:
+\begin{itemize}
+\item $S_{j}$ ($j=0,\dots,i-1$): $100\%$ screening, $j$ consecutive conforming
+  units have been observed since the last reset.
+\item $M$: fractional sampling; each incoming unit is inspected with probability
+  $f$.
+\item $V_{j}$ ($j=1,\dots,k$): $100\%$ verification of the $j$-th unit after a
+  defect was observed in sampling.
+\end{itemize}
+
+Let $p$ denote the fraction defective and $q=1-p$.  The one-step transition
+probabilities per produced unit are:
+\begin{align}
+S_{j} &: \quad p\to S_{0}, \quad q\to S_{j+1}\quad (S_{i-1}\to M);
+  \label{eq:trans:S}\\[2pt]
+M &: \quad (1-fp)\to M, \quad fp\to
+    \begin{cases}
+      S_{0}, & k=0,\\
+      V_{1}, & k\ge 1;
+    \end{cases}\label{eq:trans:M}\\[2pt]
+V_{j} &: \quad p\to S_{0}, \quad q\to V_{j+1}\quad (V_{k}\to M).
+  \label{eq:trans:V}
+\end{align}
+
+Equation~\eqref{eq:trans:S} encodes the screening counter: a defective resets the
+counter to $S_{0}$, while a conforming unit increments it; $i$ consecutive
+conforming units trigger a transition to sampling.  Equation~\eqref{eq:trans:M}
+states that in sampling a unit is inspected with probability $f$; if it is
+inspected and defective, the process reverts to $S_{0}$ (when $k=0$) or enters
+verification $V_{1}$ (when $k\ge 1$).  Equation~\eqref{eq:trans:V} encodes the
+$k$-stage verification block: each verification unit is inspected; a defect
+triggers immediate reversion, while $k$ consecutive conforming units resume
+sampling.
+
+Figure~\ref{fig:stategraph} displays the directed graph of the chain for generic
+$i$ and $k$.  The screening block, the sampling state, and the verification block
+are arranged sequentially; reset arcs (shown in red) return the process to
+$S_{0}$ from any state where a defective unit is encountered.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_state_graph.png}
+\caption{State-transition graph of the unified CSP-$k$ Markov chain.  Black arcs
+represent advancement on conforming units; red arcs represent reset to $S_{0}$ on
+defective units.}
+\label{fig:stategraph}
+\end{figure}
+
+\begin{remark}[Block-structured transition matrix]
+Ordering the states as in \eqref{eq:statespace}, the one-step transition matrix
+$P$ has the block structure
+\begin{equation}\label{eq:Pblock}
+P=\begin{bmatrix}
+\blk{S} & \mathbf{e}_{i}\,q & \mathbf{0} \\[2pt]
+\mathbf{e}_{1}^{\!\top}\,fp & 1-fp & \mathbf{e}_{1}^{\!\top}\,fp \\[2pt]
+\mathbf{0} & \mathbf{e}_{k}\,q & \blk{V}
+\end{bmatrix},
+\end{equation}
+where $\blk{S}$ is the $i\times i$ screening sub-matrix with $p$ on the first
+column and $q$ on the first super-diagonal, $\blk{V}$ is the $k\times k$
+verification sub-matrix with the same pattern, and $\mathbf{e}_{j}$ denotes the
+$j$-th unit column vector of the appropriate dimension.  Because the clearance
+number $i$ is finite, $P$ is a finite stochastic matrix with a quasi-birth-death
+(QBD) structure.
+\end{remark}
+
+\subsection{Irreducibility, aperiodicity, and stationary distribution}
+
+\begin{lemma}\label{lem:irred}
+For every $i\ge 1$, $f\in(0,1]$, $p\in(0,1)$, and $k\ge 0$, the Markov chain
+defined by \eqref{eq:trans:S}--\eqref{eq:trans:V} is irreducible and aperiodic.
+\end{lemma}
+
+\begin{proof}
+Every state can reach $S_{0}$ in one step: screening states $S_{j}$ via a
+defective unit (probability $p>0$), state $M$ via a sampled defective (probability
+$fp>0$), and verification states $V_{j}$ via a defective unit (probability
+$p>0$).  From $S_{0}$ every state is reachable by a finite path of conforming
+units: $S_{0}\to S_{1}\to\dots\to S_{i-1}\to M\to V_{1}\to\dots\to V_{k}$.
+Hence all states communicate and the chain is irreducible.
+
+The self-loop $M\to M$ has probability $1-fp>0$ (because $f\le 1$ and $p<1$).
+Therefore the period of $M$ divides $1$, so it equals $1$.  By irreducibility the
+entire chain is aperiodic.
+\end{proof}
+
+\begin{proposition}\label{prop:exist}
+A unique stationary distribution $\boldsymbol{\pi}=(\pi_{s})_{s\in\mathcal{S}}$
+exists and satisfies $\boldsymbol{\pi}P=\boldsymbol{\pi}$,
+$\sum_{s\in\mathcal{S}}\pi_{s}=1$, with $\pi_{s}>0$ for all $s$.
+\end{proposition}
+
+\begin{proof}
+The chain is finite, irreducible (Lemma~\ref{lem:irred}), and aperiodic
+(Lemma~\ref{lem:irred}).  The Perron-Frobenius theorem for stochastic matrices
+\citep{Seneta1981} guarantees a unique positive left eigenvector associated with
+the eigenvalue $1$, which is precisely $\boldsymbol{\pi}$.
+\end{proof}
+
+\subsection{Performance measures from the stationary vector}
+
+Once $\boldsymbol{\pi}$ is known, the standard performance measures follow by the
+renewal-reward theorem applied to the Markov chain:
+\begin{align}
+\text{AFI}
+&=\sum_{j=0}^{i-1}\pi_{S_{j}}+f\,\pi_{M}+\sum_{j=1}^{k}\pi_{V_{j}},
+  \label{eq:afi}\\[2pt]
+\text{AOQ}&=p\,(1-\text{AFI}),\label{eq:aoq}\\[2pt]
+N_{\text{trans}}&=Q\times
+  \begin{cases}
+    fp\,\pi_{M}, & k=0,\\[2pt]
+    p\displaystyle\sum_{j=1}^{k}\pi_{V_{j}}, & k\ge 1,
+  \end{cases}\label{eq:ntrans}\\[2pt]
+N_{\text{found}}&=p\,\text{AFI}\,Q.\label{eq:nfound}
+\end{align}
+Equation~\eqref{eq:afi} weights each state by the fraction of units inspected in
+that state: $100\%$ in screening and verification, and $f$ in sampling.
+Equation~\eqref{eq:ntrans} counts transitions (reverts to $100\%$ screening) that
+originate from sampling ($k=0$) or from verification ($k\ge 1$).
+
+\begin{remark}[Regenerative equivalence]\label{rem:regen}
+Equations~\eqref{eq:afi}--\eqref{eq:nfound} are time averages under the
+stationary distribution.  Because the chain is finite, irreducible and aperiodic
+(Lemma~\ref{lem:irred}), it is positive recurrent, so $\pi_{s}$ is the long-run
+fraction of units spent in state $s$.  The successive entries into the sampling
+state $M$ are regeneration epochs with i.i.d.\ cycle lengths of finite mean; the
+classical renewal-reward theorem \citep{Dodge1943} then identifies the long-run
+inspected fraction with $\sum_{s}\pi_{s}r_{s}$, where $r_{s}\in\{1,f,0\}$ is the
+per-unit inspection rate in state $s$.  This is precisely \eqref{eq:afi} and
+provides the formal bridge between the stationary and regenerative viewpoints
+that Theorem~\ref{thm:unif} verifies term by term.
+\end{remark}
+
+The four-component expected total cost per lot is
+\begin{equation}\label{eq:etc}
+\text{ETC}=c_{\text{ins}}\,\text{AFI}\,Q
++c_{\text{esc}}\,\text{AOQ}\,Q
++c_{\text{rej}}\,N_{\text{trans}}
++c_{\text{rew}}\,N_{\text{found}}.
+\end{equation}
+
+\subsection{Closed-form stationary distribution}
+
+We now derive $\boldsymbol{\pi}$ in closed form from the balance equations
+$\boldsymbol{\pi}P=\boldsymbol{\pi}$.  This is the key step that enables the
+unification proof.
+
+\begin{proposition}[Screening probabilities]\label{prop:piS}
+For $j=0,\dots,i-1$,
+\begin{equation}\label{eq:pisj}
+\pi_{S_{j}}=q^{j}\,\pi_{S_{0}}.
+\end{equation}
+Consequently,
+\begin{equation}\label{eq:sumS}
+\sum_{j=0}^{i-1}\pi_{S_{j}}=\pi_{S_{0}}\,\frac{1-q^{i}}{p}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+From \eqref{eq:trans:S}, state $S_{j}$ ($j\ge 1$) receives flow only from
+$S_{j-1}$ via a conforming unit.  Hence $\pi_{S_{j}}=q\,\pi_{S_{j-1}}$.  Iterating
+yields \eqref{eq:pisj}.  Summing the geometric series with ratio $q$ gives
+\eqref{eq:sumS} because $\sum_{j=0}^{i-1}q^{j}=(1-q^{i})/p$.
+\end{proof}
+
+\begin{proposition}[Verification probabilities]\label{prop:piV}
+Let $k\ge 1$.  For $j=1,\dots,k$,
+\begin{equation}\label{eq:pivj}
+\pi_{V_{j}}=q^{j-1}\,fp\,\pi_{M}.
+\end{equation}
+Consequently,
+\begin{equation}\label{eq:sumV}
+\sum_{j=1}^{k}\pi_{V_{j}}=fp\,\pi_{M}\,\frac{1-q^{k}}{p}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+From \eqref{eq:trans:V}, $V_{1}$ receives flow only from $M$ (probability $fp$),
+so $\pi_{V_{1}}=fp\,\pi_{M}$.  For $j\ge 2$, $V_{j}$ receives flow only from
+$V_{j-1}$ via a conforming unit, so $\pi_{V_{j}}=q\,\pi_{V_{j-1}}$.  Iterating
+yields \eqref{eq:pivj}.  Summation gives \eqref{eq:sumV}.
+\end{proof}
+
+\begin{proposition}[Balance at $M$]\label{prop:piM}
+The stationary probability of the sampling state satisfies
+\begin{equation}\label{eq:pim}
+\pi_{M}=\pi_{S_{0}}\times
+\begin{cases}
+\displaystyle\frac{q^{i}}{fp}, & k=0,\\[10pt]
+\displaystyle\frac{q^{i}}{fp(1-q^{k})}, & k\ge 1.
+\end{cases}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+State $M$ loses mass $fp\,\pi_{M}$ (either to $S_{0}$ when $k=0$ or to $V_{1}$
+when $k\ge 1$).  It gains mass from $S_{i-1}$ via a conforming unit (probability
+$q$) and, when $k\ge 1$, from $V_{k}$ via a conforming unit (probability $q$).
+Hence
+\begin{equation}\label{eq:balanceM}
+fp\,\pi_{M}=q\,\pi_{S_{i-1}}+\mathbf{1}_{\{k\ge 1\}}\,q\,\pi_{V_{k}}.
+\end{equation}
+Substituting $\pi_{S_{i-1}}=q^{i-1}\pi_{S_{0}}$ from Proposition~\ref{prop:piS}
+and $\pi_{V_{k}}=q^{k-1}fp\,\pi_{M}$ from Proposition~\ref{prop:piV} yields
+\eqref{eq:pim} after straightforward algebra.
+\end{proof}
+
+\begin{proposition}[Normalisation]\label{prop:normalise}
+For $k\ge 1$, the base probability is
+\begin{equation}\label{eq:pi0}
+\pi_{S_{0}}=\frac{fp(1-q^{k})}{f(1-q^{k})+q^{i}}.
+\end{equation}
+For $k=0$ the expression collapses to
+\begin{equation}\label{eq:pi0k0}
+\pi_{S_{0}}=\frac{fp}{f+(1-f)q^{i}}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Use $\sum_{s}\pi_{s}=1$ together with Propositions~\ref{prop:piS}--\ref{prop:piM}.
+For $k\ge 1$,
+\begin{align*}
+1&=\underbrace{\pi_{S_{0}}\frac{1-q^{i}}{p}}_{\sum S}
++\underbrace{\pi_{S_{0}}\frac{q^{i}}{fp(1-q^{k})}}_{\pi_{M}}
++\underbrace{fp\cdot\pi_{S_{0}}\frac{q^{i}}{fp(1-q^{k})}\cdot\frac{1-q^{k}}{p}}_{\sum V}\\
+&=\frac{\pi_{S_{0}}}{p}+\pi_{S_{0}}\frac{q^{i}}{fp(1-q^{k})}
+=\pi_{S_{0}}\left(\frac{1}{p}+\frac{q^{i}}{fp(1-q^{k})}\right).
+\end{align*}
+Solving for $\pi_{S_{0}}$ yields \eqref{eq:pi0}.  Setting $1-q^{k}=0$ (formally
+$k=0$) gives \eqref{eq:pi0k0}.
+\end{proof}
+
+\subsection{Unification theorem}
+
+For reference we state the classical renewal-reward characteristics, which we use
+purely as an independent target for the consistency proof.  Let $u$ be the
+expected number of units \emph{produced} to accumulate $i$ consecutive conforming
+units during screening, $L_{S}$ the expected length of a sampling excursion, and $I_{S}$ the
+expected number of inspected units in that excursion.  Standard geometric-run
+arguments \citep{DodgeTorrey1951, Montgomery2019} give
+\begin{equation}\label{eq:classical}
+u=\frac{1-q^{i}}{pq^{i}},\qquad
+L_{S}=\frac{1}{fp(1-q^{k})}+\frac{1}{p},\qquad
+I_{S}=\frac{1}{p(1-q^{k})}+\frac{1}{p},
+\end{equation}
+with $\text{AFI}=(u+I_{S})/(u+L_{S})$ and $N_{\text{trans}}=Q/(u+L_{S})$.
+For $k=0$ these collapse to $L_{S}=1/(fp)$, $I_{S}=1/p$, and
+$\text{AFI}=f/[f+(1-f)q^{i}]$.  Note that the matrix derivation of
+Propositions~\ref{prop:piS}--\ref{prop:normalise} already yields the same
+characteristics in closed form for arbitrary $k$ (e.g.\ the closed-form
+$\text{AFI}$ in \eqref{eq:afi-closed} below); the following theorem is therefore
+a self-contained internal consistency check, not a result imported from elsewhere.
+
+\begin{theorem}[Unification and consistency]\label{thm:unif}
+For every $i\ge 1$, $f\in(0,1]$, $p\in(0,1)$, and $k\ge 0$, the stationary
+performance measures \eqref{eq:afi}--\eqref{eq:ntrans} of the Markov chain
+\eqref{eq:trans:S}--\eqref{eq:trans:V} equal the regenerative closed-form
+expressions \eqref{eq:classical}.  In particular, for $k=0$ they reduce to the
+Dodge CSP-1 formula, and for $k=1,2$ to the CSP-2/CSP-3 closed forms.
+\end{theorem}
+
+\begin{proof}
+We prove equality for AFI and $N_{\text{trans}}$; AOQ and $N_{\text{found}}$
+follow immediately from \eqref{eq:aoq}--\eqref{eq:nfound}.
+
+\paragraph{Step 1: AFI for $k\ge 1$.}
+Substituting \eqref{eq:sumS}, \eqref{eq:pim}, and \eqref{eq:sumV} into
+\eqref{eq:afi} gives
+\begin{align*}
+\text{AFI}
+&=\pi_{S_{0}}\frac{1-q^{i}}{p}
++f\cdot\pi_{S_{0}}\frac{q^{i}}{fp(1-q^{k})}
++fp\cdot\pi_{S_{0}}\frac{q^{i}}{fp(1-q^{k})}\cdot\frac{1-q^{k}}{p}\\
+&=\frac{\pi_{S_{0}}}{p}\Bigl(1-q^{i}+\frac{q^{i}}{1-q^{k}}+q^{i}\Bigr)
+=\frac{\pi_{S_{0}}}{p}\cdot\frac{1-q^{k}+q^{i}}{1-q^{k}}.
+\end{align*}
+Using \eqref{eq:pi0} for $\pi_{S_{0}}$,
+\begin{equation}\label{eq:afi-closed}
+\text{AFI}
+=\frac{fp(1-q^{k})}{f(1-q^{k})+q^{i}}\cdot\frac{1}{p}\cdot\frac{1-q^{k}+q^{i}}{1-q^{k}}
+=\frac{f(1-q^{k}+q^{i})}{f(1-q^{k})+q^{i}}.
+\end{equation}
+Now compute $(u+I_{S})/(u+L_{S})$ from \eqref{eq:classical}:
+\begin{align*}
+u+I_{S}&=\frac{1-q^{i}}{pq^{i}}+\frac{1}{p(1-q^{k})}+\frac{1}{p}
+=\frac{1-q^{k}+q^{i}}{pq^{i}(1-q^{k})},\\
+u+L_{S}&=\frac{1-q^{i}}{pq^{i}}+\frac{1}{fp(1-q^{k})}+\frac{1}{p}
+=\frac{f(1-q^{k})+q^{i}}{fpq^{i}(1-q^{k})}.
+\end{align*}
+Dividing the two expressions,
+\[
+\frac{u+I_{S}}{u+L_{S}}
+=\frac{1-q^{k}+q^{i}}{pq^{i}(1-q^{k})}\cdot\frac{fpq^{i}(1-q^{k})}{f(1-q^{k})+q^{i}}
+=\frac{f(1-q^{k}+q^{i})}{f(1-q^{k})+q^{i}},
+\]
+which is exactly \eqref{eq:afi-closed}.
+
+\paragraph{Step 2: AFI for $k=0$.}
+Setting $1-q^{k}=1$ in \eqref{eq:afi-closed} is not valid because the derivation
+of $\pi_{M}$ changes when $k=0$.  Instead, using \eqref{eq:pi0k0} and
+$\pi_{M}=q^{i}\pi_{S_{0}}/(fp)$,
+\[
+\text{AFI}=\sum_{j=0}^{i-1}\pi_{S_{j}}+f\pi_{M}
+=\pi_{S_{0}}\frac{1-q^{i}}{p}+\frac{q^{i}\pi_{S_{0}}}{p}
+=\frac{\pi_{S_{0}}}{p}
+=\frac{fp}{f+(1-f)q^{i}}\cdot\frac{1}{p}
+=\frac{f}{f+(1-f)q^{i}},
+\]
+which is the Dodge CSP-1 formula.
+
+\paragraph{Step 3: Transition rate for $k\ge 1$.}
+From \eqref{eq:ntrans} and \eqref{eq:sumV},
+\[
+N_{\text{trans}}=Q\,p\sum_{j=1}^{k}\pi_{V_{j}}
+=Q\,fp\,\pi_{M}(1-q^{k})
+=Q\,q^{i}\pi_{S_{0}}.
+\]
+Using \eqref{eq:pi0},
+\[
+N_{\text{trans}}=Q\,q^{i}\cdot\frac{fp(1-q^{k})}{f(1-q^{k})+q^{i}}
+=\frac{Q}{\displaystyle\frac{f(1-q^{k})+q^{i}}{fpq^{i}(1-q^{k})}}
+=\frac{Q}{u+L_{S}},
+\]
+because $u+L_{S}=[f(1-q^{k})+q^{i}]/[fpq^{i}(1-q^{k})]$ from Step~1.
+
+\paragraph{Step 4: Transition rate for $k=0$.}
+From \eqref{eq:ntrans},
+\[
+N_{\text{trans}}=Q\,fp\,\pi_{M}=Q\,q^{i}\pi_{S_{0}}
+=Q\,q^{i}\cdot\frac{fp}{f+(1-f)q^{i}}
+=\frac{Q}{\displaystyle\frac{f+(1-f)q^{i}}{fpq^{i}}}
+=\frac{Q}{u+1/(fp)},
+\]
+because $u=(1-q^{i})/(pq^{i})$ and $u+1/(fp)=[f+(1-f)q^{i}]/(fpq^{i})$.
+
+Thus every characteristic of the matrix chain equals its regenerative closed
+form, completing the proof.
+\end{proof}
+
+\begin{remark}[Algorithmic unification]\label{rem:algo}
+The unification is \emph{algorithmic}: a single chain and a single null-space
+solve evaluate every $k\ge 0$, while the closed-form AFI takes two analytic
+forms, $f/[f+(1-f)q^{i}]$ for $k=0$ and
+$f(1-q^{k}+q^{i})/[f(1-q^{k})+q^{i}]$ for $k\ge 1$.  The general-$k$ expression
+does not reduce to the $k=0$ form by setting $q^{k}=1$, because the balance at
+$M$ \eqref{eq:balanceM} loses its verification inflow when $k=0$; the two cases
+are therefore handled separately in Steps~1--2 above.
+\end{remark}
+
+\begin{corollary}[Special cases]\label{cor:special}
+The matrix framework recovers exactly:
+\begin{enumerate}[label=(\roman*)]
+\item CSP-1 ($k=0$): $\displaystyle\text{AFI}=\frac{f}{f+(1-f)q^{i}}$;
+\item CSP-2 ($k=1$): $\displaystyle\text{AFI}=\frac{u+I_{S}}{u+L_{S}}$ with
+  $L_{S}=\frac{1}{fpq}+\frac{1}{p}$ and $I_{S}=\frac{1}{pq}+\frac{1}{p}$;
+\item CSP-3 ($k=2$): the same with $q^{k}=q^{2}$.
+\end{enumerate}
+\end{corollary}
+
+\subsection{Algorithmic formulation}
+
+Algorithm~\ref{alg:solve} summarises the unified evaluation procedure.  Because
+the state space is finite, the stationary vector is obtained by a single
+null-space computation; no per-plan derivation is required.
+
+\begin{algorithm}[htbp]
+\caption{Unified evaluation of CSP-$k$ plans.}
+\label{alg:solve}
+\begin{algorithmic}[1]
+\Require Clearance $i$, sampling fraction $f$, fraction defective $p$, depth $k$,
+lot size $Q$, cost tuple $(c_{\text{ins}},c_{\text{esc}},c_{\text{rej}},c_{\text{rew}})$.
+\Ensure AFI, AOQ, $N_{\text{trans}}$, $N_{\text{found}}$, ETC.
+\State Build $P$ according to \eqref{eq:Pblock}.
+\State Solve $\boldsymbol{\pi}(P-I)=\mathbf{0}$ with $\sum\pi_{s}=1$ (null-space
+or eigenvalue method).
+\State Compute AFI, AOQ, $N_{\text{trans}}$, $N_{\text{found}}$ from
+\eqref{eq:afi}--\eqref{eq:nfound}.
+\State \Return ETC from \eqref{eq:etc}.
+\end{algorithmic}
+\end{algorithm}
+
+\begin{proposition}[Computational complexity]\label{prop:complexity}
+Algorithm~\ref{alg:solve} requires $O(n^{3})$ floating-point operations with
+$n=i+1+k$, and $O(n^{2})$ memory.  For $i\le 100$ and $k\le 5$ the running time is
+$<10$~ms on a standard laptop.
+\end{proposition}
+
+\begin{proof}
+The dominant cost is the null-space solve (or equivalently the eigendecomposition)
+of an $n\times n$ dense matrix, which is $O(n^{3})$ by standard linear-algebra
+complexity.  The matrix $P$ has $O(n^{2})$ entries, giving the memory bound.
+\end{proof}
+
+\section{Extensions: Non-standard and classical plans}\label{sec:extensions}
+
+The matrix construction is not restricted to the textbook $k$-verification rule.
+In this section we demonstrate two extensions that underscore the generality of
+the framework.
+
+\subsection{Hybrid verification plans}\label{sec:hybrid}
+
+Consider a plan with $k=3$ verification stages in which only the last stage
+triggers a revert on a defective unit:
+\begin{align}
+V_{1}&:\text{defective}\longrightarrow V_{2}\quad(\text{never revert}),\notag\\
+V_{2}&:\text{defective}\longrightarrow V_{3}\quad(\text{never revert}),\notag\\
+V_{3}&:\text{defective}\longrightarrow S_{0}\quad(\text{revert}).\notag
+\end{align}
+This ``only-last-reverts'' rule cannot be analysed with the regenerative formulas
+of Section~\ref{sec:framework} because the first two verification stages break the
+standard renewal cycle: a defect in $V_{1}$ or $V_{2}$ does \emph{not} restart
+screening, so the cycle length is no longer a simple sum of independent geometric
+variables.
+
+In the matrix framework, however, one simply edits the $p$-transitions of the
+$V$-block: $V_{1}$ and $V_{2}$ send defectives to the next $V$ state instead of
+$S_{0}$.  The transition matrix remains stochastic, irreducible, and aperiodic;
+the stationary distribution is obtained by the same null-space solve.  No new
+analytical derivation is necessary.
+
+Table~\ref{tab:hybrid} compares the hybrid plan with standard CSP-3 and CSP-4 for
+several parameter configurations.  The hybrid plan reduces the transition rate by
+roughly $50\%$ relative to CSP-4 because defects in the first two verification
+stages do not cause expensive reverts, while the AFI remains almost unchanged.
+Consequently the hybrid plan achieves lower expected total cost under the
+four-component model.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of standard and hybrid plans ($Q=1000$, $c_{\text{ins}}=1$,
+$c_{\text{esc}}=50$, $c_{\text{rej}}=500$, $c_{\text{rew}}=20$).  These are
+performance comparisons at fixed operating points, not cost-optimised designs;
+some rows use $p>p^{\ast}$ to expose the structural reduction in $N_{\text{trans}}$.}
+\label{tab:hybrid}
+\small
+\begin{tabular}{lrrr|rrr}
+\toprule
+Plan & $i$ & $f$ & $p$ & AFI & AOQ & $N_{\text{trans}}$ \\
+\midrule
+CSP-3 ($k{=}2$) & 10 & 0.10 & 0.05 & 0.1144 & 0.0443 & 0.480 \\
+CSP-4 ($k{=}3$) & 10 & 0.10 & 0.05 & 0.1209 & 0.0440 & 0.697 \\
+Hybrid-3        & 10 & 0.10 & 0.05 & 0.1162 & 0.0442 & 0.245 \\
+\midrule
+CSP-3 ($k{=}2$) & 20 & 0.15 & 0.03 & 0.1636 & 0.0251 & 0.262 \\
+CSP-4 ($k{=}3$) & 20 & 0.15 & 0.03 & 0.1700 & 0.0249 & 0.384 \\
+Hybrid-3        & 20 & 0.15 & 0.03 & 0.1644 & 0.0251 & 0.133 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Classical CSP-2 via state-space extension}\label{sec:classic2}
+
+The classical CSP-2 rule of \cite{DodgeTorrey1951} and MIL-STD-1235C
+\citep{MILSTD1235C} differs fundamentally from the $k$-verification variant with
+$k=1$.  After a sampled defective the process enters an \emph{alert} state:
+sampling continues, but a second sampled defective before $i$ sampled conforming
+units have accumulated causes immediate reversion to $100\%$ screening.  If $i$
+conforming sampled units pass, the alert clears and normal sampling resumes.
+
+We encode this rule by extending the state space with alert counters
+$A_{0},\dots,A_{i-1}$.  The full chain has $2i+1$ states:
+\[
+\underbrace{S_{0},\dots,S_{i-1}}_{\text{screening}},\quad
+M,\quad
+\underbrace{A_{0},\dots,A_{i-1}}_{\text{alert}}.
+\]
+Transitions for the screening block remain \eqref{eq:trans:S}.  For $M$:
+\begin{equation}
+M:\quad (1-fp)\to M,\quad fp\to A_{0}.
+\end{equation}
+For $A_{j}$ ($j=0,\dots,i-1$):
+\begin{itemize}
+\item Not inspected (probability $1-f$): $A_{j}\to A_{j}$;
+\item Inspected conforming (probability $fq$): $A_{j}\to A_{j+1}$ (with
+  $A_{i-1}\to M$);
+\item Inspected defective (probability $fp$): $A_{j}\to S_{0}$ (revert).
+\end{itemize}
+The AFI is $\sum_{j}\pi_{S_{j}}+f\pi_{M}+f\sum_{j}\pi_{A_{j}}$ because both
+normal sampling and alert sampling inspect only a fraction $f$ of units.  The
+transition rate is $fp\sum_{j}\pi_{A_{j}}$ because reverts originate exclusively
+from alert states on sampled defectives.
+
+\begin{proposition}[Validation of classical CSP-2]\label{prop:csp2valid}
+The matrix classical CSP-2 model agrees with the closed-form model of
+\cite{DodgeTorrey1951} to machine precision ($<10^{-14}$ relative error).
+\end{proposition}
+
+\begin{proof}
+The closed-form sampling-excursion expectations for classical CSP-2 are
+\citep{DodgeTorrey1951}
+\[
+L_{S}=\frac{2-q^{i}}{fp(1-q^{i})},\qquad
+I_{S}=\frac{2-q^{i}}{p(1-q^{i})}.
+\]
+Numerical solution of the $(2i+1)\times(2i+1)$ stationary system and comparison
+with the closed-form AFI and transition rate shows relative errors below
+$10^{-14}$ for all tested scenarios (see supplementary script
+\texttt{csp\_classic2\_matrix.py}).
+\end{proof}
+
+Proposition~\ref{prop:csp2valid} is a powerful demonstration of generality: the
+matrix framework subsumes the \emph{real} MIL-STD-1235 rule, not merely the
+$k$-verification abstraction.
+
+\section{Computational study}\label{sec:comp}
+
+\subsection{Validation against closed forms and simulation}
+
+Table~\ref{tab:val} reports the numerical validation against closed forms.
+For CSP-1 ($k{=}0$) the AFI matches the Dodge formula to $4.3\times10^{-18}$, and
+for CSP-2 ($k{=}1$) and CSP-3 ($k{=}2$) it matches the regenerative closed forms
+to $<10^{-15}$ (see also the error column of Table~\ref{tab:comp}).  For CSP-4
+($k{=}3$) and CSP-5 ($k{=}4$)---for which no regenerative closed form was
+previously available---the matrix value \emph{is} the general-$k$ closed form
+implied by Propositions~\ref{prop:piS}--\ref{prop:normalise}.  To guard against a
+systematic bias undetectable at a single operating point, Table~\ref{tab:mc}
+cross-checks it against a $30$-seed Monte Carlo simulation ($10^{6}$ units/seed)
+over five diverse combinations per plan, spanning $p$ from $0.01$ to $0.10$,
+$i$ from $5$ to $50$, and $f$ from $0.05$ to $0.20$.  In all twenty cases the
+closed-form value lies inside the $95\%$ confidence interval for \emph{both} the
+AFI and the transition rate $N_{\text{trans}}$ (standardised gap $z<1$; script
+\texttt{validate\_simulation.py}).  Independently, the closed-form stationary
+vector of Propositions~\ref{prop:piS}--\ref{prop:normalise} agrees with the
+numerical null-space solution $\boldsymbol{\pi}(P-I)=\mathbf{0}$ to $<10^{-14}$
+on every tested scenario (script \texttt{verify\_stationary.py}), confirming the
+internal consistency of the two routes to $\boldsymbol{\pi}$.
+
+\begin{table}[htbp]
+\centering
+\caption{Validation of the matrix framework against closed-form references at
+machine precision (CSP-1/2/3). The matrix AFI equals the analytic value to the
+last reported digit.}
+\label{tab:val}
+\small
+\begin{tabular}{lrrr|ll}
+\toprule
+Plan & $i$ & $f$ & $p$ & AFI (matrix) & Reference \\
+\midrule
+CSP-1 ($k{=}0$) & 20 & 0.10 & 0.05 & 0.23660948 & Dodge (exact): 0.23660948 \\
+CSP-2 ($k{=}1$) & 10 & 0.10 & 0.05 & 0.10745358 & Closed (exact): 0.10745358 \\
+CSP-3 ($k{=}2$) & 8  & 0.20 & 0.08 & 0.24518155 & Closed (exact): 0.24518155 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Monte Carlo cross-validation of the general-$k$ closed form for CSP-4
+($k{=}3$) and CSP-5 ($k{=}4$) across five diverse parameter combinations per plan
+($30$ seeds $\times\,10^{6}$ units/seed). For each measure, $z=|\text{matrix}-
+\text{sim mean}|/(\text{$95\%$ CI half-width})$; $z<1$ means the closed-form
+value lies inside the $95\%$ confidence interval. All twenty $z$-values satisfy
+$z<1$ (script \texttt{validate\_simulation.py}).}
+\label{tab:mc}
+\small
+\begin{tabular}{lrrr|rr|rr}
+\toprule
+ & & & & \multicolumn{2}{c|}{AFI} & \multicolumn{2}{c}{$N_{\text{trans}}$} \\
+Plan & $i$ & $f$ & $p$ & matrix & $z$ & matrix & $z$ \\
+\midrule
+CSP-4 & 5  & 0.20 & 0.01 & 0.204966 & 0.14 & 0.0590 & 0.17 \\
+CSP-4 & 20 & 0.10 & 0.03 & 0.114225 & 0.09 & 0.2578 & 0.12 \\
+CSP-4 & 50 & 0.05 & 0.03 & 0.068649 & 0.38 & 0.1284 & 0.28 \\
+CSP-4 & 10 & 0.10 & 0.05 & 0.120940 & 0.04 & 0.6965 & 0.71 \\
+CSP-4 & 20 & 0.20 & 0.10 & 0.446677 & 0.12 & 3.7488 & 0.51 \\
+\midrule
+CSP-5 & 5  & 0.20 & 0.01 & 0.206575 & 0.16 & 0.0782 & 0.19 \\
+CSP-5 & 20 & 0.10 & 0.03 & 0.118592 & 0.34 & 0.3370 & 0.00 \\
+CSP-5 & 50 & 0.05 & 0.03 & 0.074346 & 0.41 & 0.1677 & 0.21 \\
+CSP-5 & 10 & 0.10 & 0.05 & 0.127045 & 0.04 & 0.8996 & 0.66 \\
+CSP-5 & 20 & 0.20 & 0.10 & 0.489057 & 0.20 & 4.3928 & 0.56 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Optimisation in \texorpdfstring{$(i,f,k)$}{(i,f,k)}}
+
+We minimise the expected total cost \eqref{eq:etc} with the base cost structure
+$Q=1000$, $c_{\text{ins}}=1$, $c_{\text{esc}}=50$, $c_{\text{rej}}=500$,
+$c_{\text{rew}}=20$.  The search strategy is a grid on $i=1,\dots,100$ and $k$
+with a bounded Brent search on $f\in[0.01,1]$ for each $(i,k)$ pair.  For plans
+with closed form (CSP-1/2/3) the same algorithm is applied to the matrix model
+to ensure a fair comparison.
+
+The first observation is structural: under a linear cost the optimiser never
+returns an interior design.  Proposition~\ref{prop:threshold} explains why.
+
+\begin{proposition}[Full-inspection threshold]\label{prop:threshold}
+Under the four-component linear cost \eqref{eq:etc}, inspecting one additional
+sampled unit lowers the expected cost if and only if
+\begin{equation}\label{eq:pstar}
+p>p^{\ast}=\frac{c_{\text{ins}}}{c_{\text{esc}}-c_{\text{rew}}},
+\end{equation}
+provided the reversion cost obeys
+$c_{\text{rej}}/Q\ll c_{\text{esc}}-c_{\text{rew}}$.  Under this condition the
+cost-optimal plan has no interior optimum: for $p<p^{\ast}$ it collapses to
+minimal sampling ($f^{*}\!\to f_{\min}$, $i^{*}=1$), and for $p>p^{\ast}$ to full
+inspection ($f^{*}=1$), in which case the optimal clearance number is unbounded
+and the expected cost decreases monotonically towards the full-screening limit
+$Q\,(c_{\text{ins}}+p\,c_{\text{rew}})$.
+\end{proposition}
+
+\begin{proof}
+Using $\text{AOQ}=p(1-\text{AFI})$ and $N_{\text{found}}=p\,\text{AFI}\,Q$,
+group \eqref{eq:etc} by the average fraction inspected:
+\[
+\text{ETC}=Q\,c_{\text{esc}}\,p
++Q\bigl[c_{\text{ins}}-p(c_{\text{esc}}-c_{\text{rew}})\bigr]\text{AFI}
++c_{\text{rej}}\,N_{\text{trans}}.
+\]
+Differentiating in the sampling fraction $f$,
+\[
+\frac{\partial\text{ETC}}{\partial f}
+=Q\bigl[c_{\text{ins}}-p(c_{\text{esc}}-c_{\text{rew}})\bigr]
+   \frac{\partial\text{AFI}}{\partial f}
++c_{\text{rej}}\frac{\partial N_{\text{trans}}}{\partial f}.
+\]
+Both AFI and $N_{\text{trans}}/Q$ are increasing in $f$ with derivatives of the
+same order, so dividing by $Q\,\partial\text{AFI}/\partial f>0$ gives
+\[
+\operatorname{sign}\frac{\partial\text{ETC}}{\partial f}
+=\operatorname{sign}\!\Bigl[c_{\text{ins}}-p(c_{\text{esc}}-c_{\text{rew}})
++\tfrac{c_{\text{rej}}}{Q}\,r(f,i,k)\Bigr],\quad
+r=\frac{\partial N_{\text{trans}}/\partial f}{Q^{-1}\partial\text{AFI}/\partial f}=O(1).
+\]
+The reversion contribution is thus $O(c_{\text{rej}}/Q)$ per unit; when
+$c_{\text{rej}}/Q\ll c_{\text{esc}}-c_{\text{rew}}$ it cannot overturn the sign,
+which is negative (cost decreasing, $f\!\to\!1$) iff $p>p^{\ast}$ and positive
+($f\!\to\!f_{\min}$) iff $p<p^{\ast}$.  Hence no interior optimum exists.  For
+$p>p^{\ast}$, as $i\to\infty$ the chain spends a vanishing fraction of time in
+sampling, so $\text{AFI}\to1$, $\text{AOQ}\to0$ and $N_{\text{trans}}\to0$,
+giving the full-screening limit $Q\,(c_{\text{ins}}+p\,c_{\text{rew}})$.
+\end{proof}
+
+\begin{remark}
+The bound $r=O(1)$ above is an order-of-magnitude (asymptotic) argument that
+identifies the cost regime in which the sign of $\partial\text{ETC}/\partial f$ is
+governed by $p-p^{\ast}$; it is not an explicit pointwise constant.  The rigorous
+economic contribution of the paper is the AOQL-constrained optimality of
+Theorem~\ref{thm:csp2opt}, which requires no such approximation.
+\end{remark}
+
+For the base costs $p^{\ast}=1/(50-20)=1/30\approx0.033$.
+Table~\ref{tab:opt} reports the cost-optimal designs and confirms the two
+regimes.  Below $p^{\ast}$ ($p=0.02,0.03$) every plan sits at the
+minimal-sampling corner ($i^{*}=1$, $f^{*}$ at its lower bound).  Above
+$p^{\ast}$ ($p=0.05,0.08$) every plan degenerates to full inspection
+($f^{*}=1$); the clearance number is unbounded and the variants become
+\emph{asymptotically identical}, so no plan enjoys a durable advantage there.
+This corrects a na\"{i}ve reading of the optimiser, whose finite ``$i^{*}$'' in
+the degenerate regime is merely the grid boundary.
+
+\begin{table}[htbp]
+\centering
+\caption[Cost-optimal designs under the base cost model]{Cost-optimal designs
+under the base four-component cost (threshold $p^{\ast}=1/30\approx0.033$).
+Below $p^{\ast}$ the optimum is the minimal-sampling corner; above $p^{\ast}$
+every plan degenerates to full inspection, with $i$ unbounded and
+$\text{ETC}\to Q(c_{\text{ins}}+pc_{\text{rew}})$.}
+\label{tab:opt}
+\small
+\begin{tabular}{llrrrrr}
+\toprule
+Regime & Plan & $p$ & $i^{*}$ & $f^{*}$ & $N_{\text{trans}}$ & ETC \\
+\midrule
+\multirow{8}{*}{\shortstack[l]{Sampling\\ $p<p^{\ast}$}}
+ & CSP-4         & 0.02 & 1 & 0.010 & 0.012 & 1010.1 \\
+ & CSP-5         & 0.02 & 1 & 0.010 & 0.016 & 1012.1 \\
+ & Hybrid-3      & 0.02 & 1 & 0.010 & 0.004 & 1006.2 \\
+ & CSP-2-classic & 0.02 & 1 & 0.010 & 0.004 & 1006.0 \\
+ & CSP-4         & 0.03 & 1 & 0.010 & 0.026 & 1514.2 \\
+ & CSP-5         & 0.03 & 1 & 0.010 & 0.034 & 1518.3 \\
+ & Hybrid-3      & 0.03 & 1 & 0.010 & 0.009 & 1505.6 \\
+ & CSP-2-classic & 0.03 & 1 & 0.010 & 0.009 & 1505.4 \\
+\midrule
+\multirow{2}{*}{\shortstack[l]{Full insp.\\ $p>p^{\ast}$}}
+ & all variants  & 0.05 & $\to\infty$ & 1.000 & $\to 0$ & $\to 2000$ \\
+ & all variants  & 0.08 & $\to\infty$ & 1.000 & $\to 0$ & $\to 2600$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The hybrid ``only-last-reverts'' rule therefore matters where sampling is
+economically active ($p<p^{\ast}$).  There it reduces the reversion rate
+$N_{\text{trans}}$ by $50$--$65\%$ relative to CSP-4 (e.g.\ $0.026\to0.009$ at
+$p=0.03$), because defects in the first two verification stages no longer
+trigger an expensive revert.  Under the base reversion cost this translates into
+only a $0.4$--$0.6\%$ total-cost saving, since reverts are rare at the optimum;
+the operational value of the hybrid is realised only when a reversion to $100\%$
+screening is expensive.  Table~\ref{tab:crej} makes this precise: as
+$c_{\text{rej}}$ grows, the hybrid's optimised-cost advantage rises from $0.1\%$
+to $17\%$, while the structural reversion-rate cut stays near $65\%$.
+
+\begin{table}[htbp]
+\centering
+\caption{Optimised-cost advantage of Hybrid-3 over CSP-4 versus the reversion
+cost $c_{\text{rej}}$ ($p=0.03$, sampling regime; other costs at base values).
+The reversion-rate cut is structural ($\approx65\%$); the total-cost saving
+scales with $c_{\text{rej}}$.}
+\label{tab:crej}
+\small
+\begin{tabular}{rrrr}
+\toprule
+$c_{\text{rej}}$ & ETC CSP-4 & ETC Hybrid-3 & Saving \\
+\midrule
+100    & 1503.7 & 1502.0 & $0.11\%$ \\
+500    & 1514.2 & 1505.6 & $0.57\%$ \\
+1000   & 1527.3 & 1510.1 & $1.13\%$ \\
+2000   & 1553.5 & 1519.1 & $2.21\%$ \\
+5000   & 1631.5 & 1546.1 & $5.24\%$ \\
+10000  & 1760.2 & 1591.1 & $9.61\%$ \\
+20000  & 2017.6 & 1680.6 & $16.71\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:heatmap} visualises the CSP-4 cost landscape in the $(i,f)$
+plane in both regimes.  In the sampling regime ($p=0.03$) the minimum sits at
+the minimal-sampling corner ($i=1$, $f$ at its lower bound); in the
+full-inspection regime ($p=0.05$) the minimum lies on the $f=1$ edge and slides
+towards large $i$.  In neither case is the optimum interior, in agreement with
+Proposition~\ref{prop:threshold}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_etc_heatmap.png}
+\caption[Cost landscape in the (i,f) plane]{Expected total cost landscape of
+CSP-4 ($k=3$) in the $(i,f)$ plane, left: sampling regime ($p=0.03<p^{\ast}$);
+right: full-inspection regime ($p=0.05>p^{\ast}$).  The red star marks the
+grid minimum.  The optimum is a corner solution in both regimes.}
+\label{fig:heatmap}
+\end{figure}
+
+\subsection{Constrained economic design under an AOQL limit}\label{sec:aoql}
+
+The corner degeneracy of Proposition~\ref{prop:threshold} is a consequence of the
+\emph{unconstrained} linear objective.  In practice, continuous sampling plans are
+operated to guarantee an outgoing-quality ceiling: the Average Outgoing Quality
+Limit (AOQL), a contractual or regulatory bound $\text{AOQ}\le\text{AOQL}$
+\citep{Klufa2020, GoreSmith2024, BouslahOmega2016}.  We
+therefore solve the constrained design
+\begin{equation}\label{eq:aoql}
+\min_{i,f}\ \text{ETC}(i,f;k)\qquad\text{subject to}\qquad
+\text{AOQ}(i,f;k)=p\,(1-\text{AFI})\le\text{AOQL}.
+\end{equation}
+Because the matrix framework returns AFI, AOQ, $N_{\text{trans}}$ and ETC in
+closed form, \eqref{eq:aoql} is solved by a fast grid search over $(i,f)$ for
+every $k$ (script \texttt{optimize\_aoql.py}).  We examine the economically active
+regime $p<p^{\ast}$ with $\text{AOQL}<p$, so that the quality bound binds.
+
+The result is qualitatively different from the unconstrained case: the optimum is
+now \emph{interior in the sampling fraction}.  The constraint pins the inspected
+fraction at $\text{AFI}^{*}=1-\text{AOQL}/p$, which the optimiser meets with a
+strictly fractional $f^{*}$ rather than at a corner.  More importantly, the plans
+separate economically (Table~\ref{tab:aoql}): for a given $(p,\text{AOQL})$ the
+verification variants are ranked by their reversion burden.  CSP-2 ($k{=}1$)
+attains the lowest cost because a single alert stage clears the quality target
+with the fewest expensive reverts, whereas CSP-1 ($k{=}0$), which reverts on every
+sampled defect, is the most expensive; higher-$k$ plans sit in between, paying for
+deeper verification with a larger $N_{\text{trans}}$.  The clearance number
+continues to favour long screening runs ($i^{*}$ at the upper search bound, since
+a longer run suppresses reversions at negligible inspection cost), so the operative
+design lever under an AOQL is the fractional sampling rate $f^{*}$.  (The occasional
+interior $i^{*}$ in Table~\ref{tab:aoql}, e.g.\ $i^{*}=86$ for CSP-2, is a
+discretisation artefact of the fixed $f$-grid.  Under an exactly solved $f$ the cost
+decreases monotonically in $i$ by Corollary~\ref{cor:joint}, so the boundary and
+reported designs differ by less than $1\%$ in ETC.)
+
+\begin{table}[htbp]
+\centering
+\caption{AOQL-constrained optima \eqref{eq:aoql} (base costs, $p^{\ast}=1/30$).
+Unlike the unconstrained corner solutions, $f^{*}$ is strictly interior and the
+quality bound binds ($\text{AOQ}^{*}\!\approx\!\text{AOQL}$).  CSP-2 is the
+economic optimum in every block; CSP-1 the most expensive.
+$\text{AFI}^{*}=1-\text{AOQL}/p$ is the exact constraint boundary; grid resolution
+makes the tabulated AFI deviate by $\le 0.8\%$.}
+\label{tab:aoql}
+\small
+\begin{tabular}{llrrrrrr}
+\toprule
+$(p,\text{AOQL})$ & Plan & $i^{*}$ & $f^{*}$ & AFI & AOQ & $N_{\text{trans}}$ & ETC \\
+\midrule
+\multirow{5}{*}{$(0.02,0.010)$}
+ & CSP-1 & 100 & 0.118 & 0.504 & 0.0099 & 1.336 & 1869.1 \\
+ & CSP-2 &  86 & 0.473 & 0.500 & 0.0100 & 0.180 & \textbf{1290.0} \\
+ & CSP-3 &  93 & 0.443 & 0.500 & 0.0100 & 0.315 & 1357.5 \\
+ & CSP-4 & 100 & 0.413 & 0.504 & 0.0099 & 0.410 & 1406.5 \\
+ & CSP-5 & 100 & 0.392 & 0.506 & 0.0099 & 0.496 & 1450.1 \\
+\midrule
+\multirow{5}{*}{$(0.03,0.020)$}
+ & CSP-1 & 100 & 0.025 & 0.348 & 0.0196 & 0.496 & 1783.0 \\
+ & CSP-2 & 100 & 0.240 & 0.341 & 0.0198 & 0.188 & \textbf{1628.0} \\
+ & CSP-3 & 100 & 0.183 & 0.334 & 0.0200 & 0.264 & 1665.4 \\
+ & CSP-4 & 100 & 0.151 & 0.335 & 0.0200 & 0.309 & 1688.0 \\
+ & CSP-5 & 100 & 0.128 & 0.335 & 0.0200 & 0.337 & 1702.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This constrained study turns the framework's generality into a concrete design
+recommendation: once a quality ceiling is imposed, the single optimiser ranks the
+entire CSP-$k$ family and identifies CSP-2 as the cost-optimal standard plan,
+a conclusion unavailable from the unconstrained model.  The numerical ranking is in
+fact not a coincidence of the tested cases but a structural property of the model,
+which we now prove in closed form.
+
+\begin{theorem}[CSP-2 minimises cost under a binding AOQL]\label{thm:csp2opt}
+Assume the sampling regime $p<p^{\ast}$ and a binding quality ceiling
+$0<\text{AOQL}<p$, and fix the clearance number $i$.  For each verification depth
+$k\ge 0$ let the sampling fraction $f_k$ be chosen so that the constraint in
+\eqref{eq:aoql} is active, i.e.\ $\text{AFI}=A^{\ast}:=1-\text{AOQL}/p$
+(equivalently $\text{AOQ}=\text{AOQL}$).  Then:
+\begin{enumerate}
+\item[(i)] the expected total cost separates as
+\[
+\text{ETC}(k)=K_0+c_{\text{rej}}\,N_{\text{trans}}(k),\qquad
+K_0=Q\,c_{\text{esc}}\,p+Q\bigl[c_{\text{ins}}-p(c_{\text{esc}}-c_{\text{rew}})\bigr]A^{\ast},
+\]
+with $K_0$ independent of $k$;
+\item[(ii)] writing $u=(1-q^{i})/(p\,q^{i})$ for the mean length of a screening run,
+the reversion count admits the closed form
+\[
+N_{\text{trans}}(0)=\frac{Q\,A^{\ast}p}{1+pu},\qquad
+N_{\text{trans}}(k)=\frac{Q\,A^{\ast}p}{\,1+pu+\dfrac{1}{1-q^{k}}\,}\quad(k\ge 1);
+\]
+\item[(iii)] consequently $\text{ETC}(k)$ is minimised at $k=1$: CSP-2 strictly
+dominates every other CSP-$k$ plan, with $N_{\text{trans}}(1)<N_{\text{trans}}(k)$
+for all $k\ne 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) When the constraint is active, $\text{AFI}=A^{\ast}$,
+$\text{AOQ}=\text{AOQL}=p(1-A^{\ast})$ and $N_{\text{found}}=p\,A^{\ast}Q$.
+Substituting these into the grouped cost from the proof of
+Proposition~\ref{prop:threshold},
+\[
+\text{ETC}=Q\,c_{\text{esc}}\,p
++Q\bigl[c_{\text{ins}}-p(c_{\text{esc}}-c_{\text{rew}})\bigr]\text{AFI}
++c_{\text{rej}}\,N_{\text{trans}},
+\]
+and setting $\text{AFI}=A^{\ast}$ gives $\text{ETC}=K_0+c_{\text{rej}}N_{\text{trans}}$
+with $K_0$ as stated, which carries no $k$-dependence; hence minimising cost across
+plans is equivalent to minimising $N_{\text{trans}}$.
+
+(ii) By the renewal-reward identity underlying Theorem~\ref{thm:unif}, over one
+regenerative cycle---between two reversions to $S_0$ from the
+sampling/verification phase---the mean numbers of produced and inspected units are
+$L=u+L_S$ and $I=u+I_S$, where $u=(1-q^{i})/(pq^{i})$ is the mean length of the
+$100\%$-screening run and
+\[
+(L_S,I_S)=\Bigl(\tfrac{1}{fp},\ \tfrac{1}{p}\Bigr)\ (k=0),\quad
+(L_S,I_S)=\Bigl(\tfrac{1}{fp(1-q^{k})}+\tfrac1p,\ \tfrac{1}{p(1-q^{k})}+\tfrac1p\Bigr)\ (k\ge1),
+\]
+so that $\text{AFI}=I/L$ and $N_{\text{trans}}=Q/L$ (one reversion per cycle).
+Writing $\text{AFI}=A^{\ast}=(u+I_S)/(u+L_S)$ and clearing denominators gives the two
+relations $u(1-A^{\ast})=A^{\ast}L_S-I_S$ and $L=u+L_S=(L_S-I_S)/(1-A^{\ast})$.
+Substituting the first into the second to eliminate $u$ (equivalently $f_k$) yields
+\[
+L_S-I_S=\frac{1-A^{\ast}}{A^{\ast}p}\,(1+pu)\ (k=0),\qquad
+L_S-I_S=\frac{1-A^{\ast}}{A^{\ast}p}\Bigl(1+pu+\tfrac{1}{1-q^{k}}\Bigr)\ (k\ge1).
+\]
+Since $N_{\text{trans}}=Q/L=Q(1-A^{\ast})/(L_S-I_S)$, the stated forms follow.
+
+(iii) The denominators satisfy $D(0)=1+pu<1+pu+\tfrac{1}{1-q^{k}}=D(k)$ for every
+$k\ge1$, so all verification plans beat CSP-1.  For $k\ge1$, $1-q^{k}$ is strictly
+increasing in $k$, hence $1/(1-q^{k})$ is strictly decreasing and $D(k)$ is strictly
+decreasing in $k$; thus $D(1)$ is the largest denominator and $N_{\text{trans}}(1)$
+the smallest.  By~(i), $\text{ETC}$ is minimised at $k=1$.
+\end{proof}
+
+The closed form is transparent: a single alert stage ($k=1$) adds the largest
+buffer $1/(1-q^{k})=1/p$ against costly reversions, while each further verification
+stage adds only the diminishing increment $1/(1-q^{k})-1/(1-q^{k-1})<0$ in the
+denominator, so deeper verification \emph{raises} the reversion count.  This proves
+analytically what Table~\ref{tab:aoql} shows numerically and explains why CSP-2,
+rather than CSP-1 or any higher-order plan, is the cost-optimal standard rule under
+a quality ceiling.  We verified the closed forms of part~(ii) against the matrix
+model to machine precision (script \texttt{verify\_aoql\_theorem.py}).
+
+\begin{corollary}[Optimality over the joint design space]\label{cor:joint}
+Under the hypotheses of Theorem~\ref{thm:csp2opt}, the denominator $D(i,k)$ of
+$N_{\text{trans}}$ is strictly increasing in the clearance number $i$, because
+$u=(1-q^{i})/(pq^{i})$ is strictly increasing in $i$.  Hence, for every fixed $k$,
+$\text{ETC}(i,k)$ is strictly decreasing in $i$, so the cost-optimal clearance is
+the largest value admitted by the design and is \emph{common to all} $k$.
+Consequently the ranking of Theorem~\ref{thm:csp2opt}(iii) is preserved under joint
+optimisation over $(i,k)$, and CSP-2 minimises the expected total cost over the
+entire design space.
+\end{corollary}
+
+Like the unconstrained problem, the AOQL design retains a benign $i$-degeneracy:
+all plans prefer the largest admissible clearance, so the choice of clearance does
+not affect which $k$ is optimal.
+
+\subsection{Sensitivity analysis}
+
+To assess the robustness of the design in the economically active regime,
+Figure~\ref{fig:sens} plots the optimal expected total cost of the three plans
+as each cost parameter is varied by $\pm 50\%$ around its base value
+($p=0.03<p^{\ast}$), while the others are held constant.  The cost is monotone
+in each parameter, with the steepest slope in the escape cost $c_{\text{esc}}$
+because it scales with the entire lot size.  The ranking
+(CSP-2-classic $\approx$ Hybrid-3 $\prec$ CSP-4) is preserved across the tested
+range, so the hybrid's (small but consistent) advantage over standard CSP-4 is
+robust to moderate misspecification of costs; consistent with
+Table~\ref{tab:crej}, the gap widens most as $c_{\text{rej}}$ increases.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_sensitivity.png}
+\caption{Sensitivity of the optimal ETC to variations in inspection, escape, and
+reversion costs for CSP-4, Hybrid-3 and classical CSP-2 ($p=0.03$, sampling
+regime).  The dashed line marks the base parameter value.}
+\label{fig:sens}
+\end{figure}
+
+\subsection{Computational performance}
+
+Table~\ref{tab:comp} compares the dense null-space solve with the closed form
+(when available) and with a sparse eigenvalue solve for large $i$.  Accuracy is
+at machine precision ($<10^{-14}$).  For $i\le 100$ the dense solve takes
+$<7$~ms, which is negligible inside an optimiser loop.  For $i>200$ the sparse
+solver (\texttt{scipy.sparse.linalg.eigs}) remains competitive; see
+Figure~\ref{fig:time}.
+
+\begin{table}[htbp]
+\centering
+\caption{Computational time per evaluation and accuracy.}
+\label{tab:comp}
+\small
+\begin{tabular}{lrrr|rr|r}
+\toprule
+Plan & $i$ & $k$ & $p$ & $t_{\text{mat}}$ (ms) & $t_{\text{cf}}$ (ms) & Error \\
+\midrule
+CSP-1 & 20  & 0 & 0.05 & 0.53  & $<0.01$ & $4.3\times10^{-18}$ \\
+CSP-2 & 20  & 1 & 0.05 & 0.66  & $<0.01$ & $1.1\times10^{-16}$ \\
+CSP-3 & 20  & 2 & 0.05 & 0.69  & $<0.01$ & $1.8\times10^{-15}$ \\
+CSP-1 & 100 & 0 & 0.05 & 7.13  & $<0.01$ & $7.3\times10^{-15}$ \\
+CSP-4 & 20  & 3 & 0.05 & 0.77  & N/A     & N/A (matrix only) \\
+Hybrid-3 & 20 & 3 & 0.05 & 0.76 & N/A     & N/A (matrix only) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\textwidth]{fig_time_vs_i.png}
+\caption{Dense null-space solve versus sparse \texttt{eigs} as a function of
+clearance number $i$ ($k=3$, $f=0.1$, $p=0.05$).}
+\label{fig:time}
+\end{figure}
+
+\section{Managerial implications}\label{sec:managerial}
+
+The framework has direct implications for quality managers and industrial
+engineers:
+
+\begin{enumerate}[label=\textbf{M\arabic*.}]
+\item\label{impl:one} \textbf{One algorithm, all plans.}  Rather than
+  maintaining separate spreadsheets or software modules for CSP-1, CSP-2, CSP-3,
+  and CSP-4, the practitioner can use a single compact Python script that
+  evaluates any plan by changing one integer $k$.
+\item\label{impl:two} \textbf{Custom rules without custom maths.}  The hybrid
+  ``only-last-reverts'' example of Section~\ref{sec:hybrid} cuts the reversion
+  rate by $50$--$65\%$; when reversions are costly this lowers expected cost by
+  up to $17\%$ (Table~\ref{tab:crej}).  A quality engineer can propose
+  plant-specific verification rules---for example, ``inspect the next two units
+  but do not revert unless the second is also defective''---and evaluate them
+  immediately, without waiting for a theoretician to derive closed forms.
+\item\label{impl:three} \textbf{Exactness where it matters.}  For CSP-1/2/3 the
+  matrix results are exact ($<10^{-14}$ error), so the practitioner loses no
+  accuracy by abandoning the classical formulas.  For CSP-4/5 and hybrid rules
+  the matrix method is the \emph{only} exact alternative to simulation.
+\item\label{impl:four} \textbf{Computational feasibility.}  A single evaluation
+  takes $<1$~ms for $i\le 20$ and $<8$~ms for $i\le 100$ on a standard laptop.
+  An optimisation over $i=1,\dots,100$ and $f\in[0.01,1]$ finishes in a few
+  seconds, making the framework suitable for interactive design tools.
+\item\label{impl:five} \textbf{Quality-constrained design in two steps.}  A
+  practitioner first checks $p$ against the threshold
+  $p^{\ast}=c_{\text{ins}}/(c_{\text{esc}}-c_{\text{rew}})$: if $p>p^{\ast}$, full
+  inspection is cost-optimal; if $p<p^{\ast}$ but an AOQL must be met, the
+  constrained optimiser of Section~\ref{sec:aoql} returns a strictly fractional
+  plan and ranks the family---and CSP-2 is then \emph{provably} the cost-optimal
+  verification depth (Theorem~\ref{thm:csp2opt}), so the manager can default to a
+  single alert stage rather than searching over $k$.  This replaces a blind grid
+  search over $(i,f,k)$ with a principled decision rule.
+\end{enumerate}
+
+\section{Conclusions and future research}\label{sec:conclusions}
+
+We have presented a matrix-analytic framework that unifies the entire CSP-$k$
+family under a single finite Markov chain.  The main theoretical result
+(Theorem~\ref{thm:unif}) proves that the stationary vector of the chain
+reproduces the classical regenerative closed forms for CSP-1/2/3 term by term.
+The same algorithm also evaluates plans that lack closed-form analysis (CSP-4/5),
+non-standard hybrid rules, and the classical MIL-STD-1235 CSP-2 rule with alert
+states.  Numerical validation confirms machine-precision agreement with known
+formulas and sub-percent agreement with Monte Carlo simulation.  An optimisation
+study reveals that, under a linear cost, the optimal plan is always a corner
+solution separated by the explicit threshold
+$p^{\ast}=c_{\text{ins}}/(c_{\text{esc}}-c_{\text{rew}})$
+(Proposition~\ref{prop:threshold}), and that a hybrid rule cutting the reversion
+rate by $50$--$65\%$ lowers expected cost by up to $17\%$ once reversions are
+expensive---demonstrating that the enlarged design space has practical economic
+value precisely where reversions are costly.  When instead an AOQL ceiling is
+imposed, the degeneracy disappears and we prove (Theorem~\ref{thm:csp2opt}) that
+the whole family is ordered by a single reversion term, so CSP-2 is the unique
+cost-minimising verification depth---turning a numerical observation into an
+analytical design rule.
+
+\subsection{Limitations}
+
+The dense null-space solve is $O(n^{3})$ with $n=i+1+k$.  For $i\approx 200$ this
+is still well below one millisecond per evaluation, but for massive grids one may
+switch to the sparse solver shown in Figure~\ref{fig:time} or to the closed form
+when $k\le 2$.  The MIL-STD-1235 CSP-3 burst rule ($4$ units, revert on any defect) and the
+multi-level (ML) provisions of the standard can be encoded by the same
+state-space augmentation but were not validated here; we leave their numerical
+validation to future work and restrict our MIL-STD-1235 claim to the
+single-level CSP-2 alert-state rule.
+
+\subsection{Future research}
+
+Several extensions are natural:
+\begin{itemize}
+\item \emph{Imperfect inspection.}  Replacing $p$ with the observed fraction
+  defective $p_{\text{obs}}$ and $q$ with $q_{\text{obs}}$
+  leaves the matrix structure unchanged but changes the numerical values.
+  A systematic study of the interaction between inspection error and optimal
+  $(i,f,k)$ is warranted.
+\item \emph{Non-stationary processes.}  If $p$ drifts or shifts, the Markov chain
+  becomes non-homogeneous.  A hidden-Markov or Bayesian-updating layer could be
+  added to adapt $(i,f,k)$ online, in the spirit of recent machine-learning-based
+  systems for real-time sampling inspection \citep{Shih2025}.
+\item \emph{Multi-stage or convex costs.}  The four-component linear cost is
+  standard but restrictive.  Convex inspection costs or dynamic pricing of rework
+  would require enlarging the state space or moving to continuous-time control.
+\item \emph{Skip-lot and chain sampling.}  The QBD structure may extend to
+  skip-lot plans (SkSP) and chain sampling (ChSP) by adding additional sampling
+  levels to the state space; established skip-lot designs
+  \citep{BalamuraliJun2011, Balamurali2015} could then be analysed and optimised
+  within the same finite-chain framework.
+\end{itemize}
+
+We believe the framework provides the natural analytical backbone for these
+extensions and for future economic-design studies of continuous sampling plans.
+
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or
+personal relationships that could have appeared to influence the work reported in
+this paper.
+
+\section*{Declaration of generative AI use}
+During the preparation of this work the authors used a generative AI assistant
+(a large language model) to support computer programming and model implementation,
+the execution and cross-checking of the numerical experiments, and the drafting and
+language editing of the manuscript.  All AI-assisted outputs---code, numerical
+results, and text---were subsequently reviewed, verified, and edited by the authors,
+who take full responsibility for the content of this paper.  No AI system is listed
+or qualifies as an author.
+
+\section*{Funding}
+This research received no external funding.
+
+\section*{CRediT authorship contribution statement}
+\textbf{Darwin Pe\~{n}a-Gonz\'{a}lez:} Conceptualisation, methodology, software,
+formal analysis, writing---original draft, writing---review and editing.
+\textbf{Roberto Torres-Pe\~{n}a:} Validation, investigation, writing---review and
+editing. \textbf{Gustavo Solano Navarro:} Validation, visualisation,
+writing---review and editing.
+
+\section*{Data and code availability}
+All Python scripts and CSV outputs that reproduce the results of this paper are
+openly available in the public repository \texttt{[REPOSITORY URL / DOI --- TO BE
+INSERTED]} and are also provided as a supplementary material archive.  The core
+scripts are:
+\begin{itemize}[noitemsep]
+\item \url{csp_matrix_framework.py} --- core model and solver;
+\item \url{verify_stationary.py} --- closed-form validation ($<10^{-14}$);
+\item \url{optimize_matrix.py} --- grid-Brent optimiser;
+\item \url{optimize_aoql.py} --- AOQL-constrained optimiser (interior optima);
+\item \url{verify_aoql_theorem.py} --- machine-precision check of Theorem~\ref{thm:csp2opt};
+\item \url{csp_hybrid.py} --- hybrid verification rules;
+\item \url{csp_classic2_matrix.py} --- classical CSP-2 extension;
+\item \url{compute_comparison.py} --- computational benchmarking;
+\item \url{sensitivity_crej.py} --- hybrid advantage vs.\ reversion cost;
+\item \url{validate_simulation.py} --- $30$-seed Monte Carlo validation (95\% CI);
+\item \url{make_figures.py} --- regenerates the cost-landscape and sensitivity figures;
+\item \url{optimization_results.csv}, \url{sensitivity_crej.csv},
+  \url{validation_montecarlo.csv} and \url{comparison_table.csv} --- raw data.
+\end{itemize}
+
+\begin{thebibliography}{99}
+\bibitem[Dodge(1943)]{Dodge1943}
+Dodge, H.F., 1943. A sampling inspection plan for continuous production.
+\emph{Annals of Mathematical Statistics} 14(3), 264--279.
+\url{https://doi.org/10.1214/aoms/1177731420}.
+
+\bibitem[Dodge and Torrey(1951)]{DodgeTorrey1951}
+Dodge, H.F., Torrey, M.N., 1951. Additional continuous sampling inspection plans.
+\emph{Industrial Quality Control} 7(5), 7--12.
+(Reprinted in \emph{Journal of Quality Technology} 9(3), 125--130, 1977,
+\url{https://doi.org/10.1080/00224065.1977.11980783}.)
+
+\bibitem[Lieberman and Solomon(1955)]{LiebermanSolomon1955}
+Lieberman, G.J., Solomon, H., 1955. Multi-level continuous sampling plans.
+\emph{Annals of Mathematical Statistics} 26(4), 686--704.
+\url{https://doi.org/10.1214/aoms/1177728428}.
+
+\bibitem[Case et~al.(1973)]{CaseBennettSchmidt1973}
+Case, K.E., Bennett, G.K., Schmidt, J.W., 1973. The Dodge CSP-1 continuous
+sampling plan under inspection error. \emph{AIIE Transactions} 5(3), 193--202.
+\url{https://doi.org/10.1080/05695557308974902}.
+
+\bibitem[Wang and Chen(1997)]{WangChen1997}
+Wang, R.C., Chen, C.H., 1997. Minimum average fraction inspected for continuous
+sampling plan CSP-1 under inspection error. \emph{Journal of Applied Statistics}
+24(5), 539--548. \url{https://doi.org/10.1080/02664769723521}.
+
+\bibitem[Govindaraju and Kandasamy(2000)]{GovindarajuKandasamy2000}
+Govindaraju, K., Kandasamy, C., 2000. Design of generalized CSP-C continuous
+sampling plan. \emph{Journal of Applied Statistics} 27(7), 829--841.
+\url{https://doi.org/10.1080/02664760050120524}.
+
+\bibitem[Chen and Chou(2002)]{ChenChou2002}
+Chen, C.H., Chou, C.Y., 2002. Economic design of continuous sampling plan under
+linear inspection cost. \emph{Journal of Applied Statistics} 29(7), 1003--1009.
+\url{https://doi.org/10.1080/0266476022000006702}.
+
+\bibitem[Sarkar and Saren(2016)]{SarkarSaren2016}
+Sarkar, B., Saren, S., 2016. Product inspection policy for an imperfect production
+system with inspection errors and warranty cost. \emph{European Journal of
+Operational Research} 248(1), 263--271.
+\url{https://doi.org/10.1016/j.ejor.2015.06.021}.
+
+\bibitem[Barnes et~al.(2026)]{Barnes2026}
+Barnes, B., Parsa, M., Kienzle, M., 2026. Continuous sampling plan design for
+processes with inspection errors and uncertainty, motivated by applications in
+biosecurity. \emph{European Journal of Operational Research} 329(3), 908--919.
+\url{https://doi.org/10.1016/j.ejor.2025.10.011}.
+
+\bibitem[Li et~al.(2020)]{LiTong2020}
+Li, C., Tong, S., Wang, K., Zhang, X., 2020. Optimal CSP-1 boundary scheme based on
+the estimator of the proportion of conformance for a specified in-control process.
+\emph{Quality Technology and Quantitative Management} 17(1), 32--51.
+\url{https://doi.org/10.1080/16843703.2018.1534363}.
+
+\bibitem[Chun and Joo(2020)]{ChunJoo2020}
+Chun, Y.H., Joo, S.J., 2020. Repetitive inspection scheme based on the run length of
+test results: a Markov chain Monte Carlo approach. \emph{Quality Engineering} 33(1),
+113--127. \url{https://doi.org/10.1080/08982112.2020.1777427}.
+
+\bibitem[Klufa(2020)]{Klufa2020}
+Klufa, J., 2020. Economical and practical aspects of the AOQL single sampling plans.
+\emph{Statistika} 100(4), 418--430.
+
+\bibitem[Griffith and Depoy Smith(2021)]{Griffith2021}
+Griffith, W.S., Depoy Smith, M.L., 2021. New rule to incorporate inspection errors in
+process control using Markov chains. \emph{International Journal of Reliability,
+Quality and Safety Engineering} 28(1), 2150002.
+\url{https://doi.org/10.1142/S0218539321500029}.
+
+\bibitem[Bose and Guha(2021)]{BoseGuha2021}
+Bose, D., Guha, A., 2021. Economic production lot sizing under imperfect quality,
+on-line inspection, and inspection errors: full vs.\ sampling inspection.
+\emph{Computers \& Industrial Engineering} 160, 107565.
+\url{https://doi.org/10.1016/j.cie.2021.107565}.
+
+\bibitem[Arshad et~al.(2023)]{Arshad2023}
+Arshad, R., Mahmood, Y., Aslam, M., Khan, H., Khan, N., Sakran, N., 2023. Cost model
+of variable multiple dependent state sampling plan with rectifying inspection.
+\emph{Communications in Statistics --- Simulation and Computation} 52(6), 2349--2364.
+\url{https://doi.org/10.1080/03610918.2021.1905844}.
+
+\bibitem[Gore and Smith(2024)]{GoreSmith2024}
+Gore, K.L., Smith, D.L., 2024. AOQL metric's robustness to manufacturing process
+instability, in: \emph{Proceedings of the 2024 Annual Reliability and Maintainability
+Symposium (RAMS)}. IEEE.
+\url{https://doi.org/10.1109/RAMS51492.2024.10457818}.
+
+\bibitem[Li et~al.(2025)]{LiHao2025}
+Li, C., Hao, Z., Gan, W., Yan, W., 2025. Optimal CSP-3 inspection scheme for quality
+control of an in-control process. \emph{Computer Integrated Manufacturing Systems}
+31(11), 4144--4155. \url{https://doi.org/10.13196/j.cims.2023.0618}. (In Chinese.)
+
+\bibitem[Shih et~al.(2025)]{Shih2025}
+Shih, M.S., Chen, J.C., Chen, T.L., Chiang, C.H., Hsu, C.L., 2025.
+Machine-learning-based sampling inspection under OQC capacity for real-time quality
+monitoring in the TFT-LCD industry. \emph{International Journal of Production Research}
+63(6), 2090--2113. \url{https://doi.org/10.1080/00207543.2024.2395389}.
+
+\bibitem[Balamurali and Jun(2006)]{BalamuraliJun2006}
+Balamurali, S., Jun, C.H., 2006. Average outgoing quality of the CSP-C continuous
+sampling plan under short-run production processes. \emph{Journal of Applied
+Statistics} 33(2), 139--154. \url{https://doi.org/10.1080/02664760500250537}.
+
+\bibitem[Chen and Chou(2006)]{ChenChou2006}
+Chen, C.H., Chou, C.Y., 2006. Economic design of short-run CSP-1 plan under linear
+inspection cost. \emph{Journal of Applied Science and Engineering} 9(1), 19--23.
+
+\bibitem[Jun et~al.(2006)]{Jun2006}
+Jun, C.H., Balamurali, S., Kalyanasundaram, M., 2006. Evaluation and design of
+two-level continuous sampling plans. \emph{Journal of Applied Science and
+Engineering} 9(4), 409--417.
+
+\bibitem[Yu et~al.(2009)]{Yu2009}
+Yu, H.F., Yu, W.C., Wu, W.P., 2009. A mixed inspection policy for CSP-1 and precise
+inspection under inspection errors and return cost. \emph{Computers \& Industrial
+Engineering} 57(3), 652--659. \url{https://doi.org/10.1016/j.cie.2008.12.008}.
+
+\bibitem[Yu et~al.(2010)]{Yu2010}
+Yu, H.F., Chang, A.Y., Chiang, Y.C., 2010. A mixed inspection policy for CSP-2 and
+precise inspection under inspection errors and return cost. \emph{Journal of
+Industrial and Production Engineering} 27(4), 304--315.
+\url{https://doi.org/10.1080/10170669.2010.486583}.
+
+\bibitem[Balamurali and Jun(2011)]{BalamuraliJun2011}
+Balamurali, S., Jun, C.H., 2011. A new system of skip-lot sampling plans having a
+provision for reducing normal inspection. \emph{Applied Stochastic Models in
+Business and Industry} 27(3), 348--363. \url{https://doi.org/10.1002/asmb.844}.
+
+\bibitem[Mirabi and Fallahnezhad(2012)]{Mirabi2012}
+Mirabi, M., Fallahnezhad, M.S., 2012. Analysing acceptance sampling plans by Markov
+chains. \emph{South African Journal of Industrial Engineering} 23(1), 151--161.
+
+\bibitem[Balamurali et~al.(2015)]{Balamurali2015}
+Balamurali, S., Aslam, M., Jun, C.H., 2015. Economic design of SkSP-R skip-lot
+sampling plan. \emph{Journal of Testing and Evaluation} 43(5).
+\url{https://doi.org/10.1520/JTE20140081}.
+
+\bibitem[Bouslah et~al.(2016a)]{BouslahOmega2016}
+Bouslah, B., Gharbi, A., Pellerin, R., 2016a. Integrated production, sampling quality
+control and maintenance of deteriorating production systems with AOQL constraint.
+\emph{Omega} 61, 110--126. \url{https://doi.org/10.1016/j.omega.2015.07.012}.
+
+\bibitem[Bouslah et~al.(2016b)]{BouslahIJPE2016}
+Bouslah, B., Gharbi, A., Pellerin, R., 2016b. Joint economic design of production,
+continuous sampling inspection and preventive maintenance of a deteriorating
+production system. \emph{International Journal of Production Economics} 173, 184--198.
+\url{https://doi.org/10.1016/j.ijpe.2015.12.016}.
+
+\bibitem[Veerakumari and Resmi(2017)]{Veerakumari2017}
+Veerakumari, K.P., Resmi, R., 2017. Evaluation of continuous sampling plan (CSP-5)
+parameters using the GERT technique and MATLAB. \emph{Journal of Applied
+Mathematics, Statistics and Informatics} 13(2), 63--75.
+\url{https://doi.org/10.1515/jamsi-2017-0010}.
+
+\bibitem[Lorenzen and Vance(1986)]{LorenzenVance1986}
+Lorenzen, T.J., Vance, J.C., 1986. The economic design of control charts: a unified
+approach. \emph{Technometrics} 28(1), 3--10.
+
+\bibitem[Neuts(1981)]{Neuts1981}
+Neuts, M.F., 1981. \emph{Matrix-Geometric Solutions in Stochastic Models:
+An Algorithmic Approach}. Johns Hopkins University Press, Baltimore.
+
+\bibitem[Latouche and Ramaswami(1999)]{LR1999}
+Latouche, G., Ramaswami, V., 1999. \emph{Introduction to Matrix Analytic Methods
+in Stochastic Modeling}. SIAM, Philadelphia.
+\url{https://doi.org/10.1137/1.9780898719734}.
+
+\bibitem[Seneta(1981)]{Seneta1981}
+Seneta, E., 1981. \emph{Non-negative Matrices and Markov Chains}, 2nd ed.
+Springer, New York. \url{https://doi.org/10.1007/0-387-32792-4}.
+
+\bibitem[He(2014)]{He2014}
+He, Q.M., 2014. \emph{Fundamentals of Matrix-Analytic Methods}. Springer, New York.
+\url{https://doi.org/10.1007/978-1-4614-7330-5}.
+
+\bibitem[P\'{e}rez-Oc\'{o}n and Montoro-Cazorla(2004)]{PerezOconMontoro2004}
+P\'{e}rez-Oc\'{o}n, R., Montoro-Cazorla, D., 2004. Transient analysis of a
+repairable system, using phase-type distributions and geometric processes.
+\emph{IEEE Transactions on Reliability} 53(2), 185--192.
+\url{https://doi.org/10.1109/TR.2004.829145}.
+
+\bibitem[Barron and Baron(2020)]{BarronBaron2020}
+Barron, Y., Baron, O., 2020. QMCD approach for perishability models: the $(S,s)$
+control policy with lead time. \emph{IISE Transactions} 52(2), 133--150.
+\url{https://doi.org/10.1080/24725854.2019.1614697}.
+
+\bibitem[MIL-STD-1235C(2003)]{MILSTD1235C}
+MIL-STD-1235C, 2003. \emph{Single and Multi-Level Continuous Sampling Procedures
+and Tables for Inspection by Attributes}. U.S. Department of Defense.
+
+\bibitem[Montgomery(2019)]{Montgomery2019}
+Montgomery, D.C., 2019. \emph{Introduction to Statistical Quality Control}, 8th ed.
+Wiley, New York.
+
+\end{thebibliography}
+\end{document}

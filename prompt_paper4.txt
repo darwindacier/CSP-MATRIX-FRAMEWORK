@@ -1,0 +1,80 @@
+## CONTEXTO
+Trabajas en:
+`D:\TRABAJOS PARA PUBLICAR\Articulos nuevos INGENIERIA INDUSTRIAL\06_CSP_Matrix_Framework`
+
+Es el PAPER 4 (el más teórico) de la serie sobre planes de muestreo continuo.
+Propósito: un FRAMEWORK MATRICIAL unificado donde CSP-1, CSP-2, CSP-3 y cualquier
+CSP-k (verificación de k etapas) son casos particulares de UNA sola cadena de Markov
+finita con estructura de bloques (QBD finito), resuelta por su distribución
+estacionaria. Objetivo: revista teórica (EJOR / Operations Research / J. Applied
+Probability). Clase genérica `\documentclass[11pt]{article}` con amsmath, amsthm,
+booktabs, graphicx, hyperref, natbib [numbers], xcolor.
+
+Plan narrativo: `../02_CSP_Economic_Design/PLAN_PAPER_2.md` (secciones 17-19).
+Roadmap maestro: `../ROADMAP_CSP.md`. Es apuesta de posgrado; prioridad menor que
+Papers 2 y 3.
+
+## NOVEDAD
+La contribución es METODOLÓGICA: un único algoritmo matricial que evalúa y optimiza
+toda la familia CSP-k, incluyendo planes SIN forma cerrada conocida (CSP-4, CSP-5,
+híbridos no estándar). Eso es lo que lo separa de los análisis regenerativos caso por
+caso de los Papers 1 y 3.
+
+## HECHOS DEL MODELO YA VALIDADOS (NO recalcular; están en csp_matrix_framework.py)
+- Cadena finita a nivel-unidad, n=i+1+k estados: S_0..S_{i-1} (screening), M
+  (muestreo), V_1..V_k (verificación). Transiciones (p=p', q=1-p):
+  S_j: p->S_0, q->S_{j+1} (S_{i-1}->M);  M: (1-fp)->M, fp->(S_0 si k=0 else V_1);
+  V_j: p->S_0, q->V_{j+1} (V_k->M).
+- Estacionaria pi resuelta por espacio nulo de (P^T - I).
+- AFI = sum pi_Sj + f*pi_M + sum pi_Vj ;  N_trans = Q*(fp*pi_M si k=0 else p*sum pi_Vj);
+  AOQ=p'(1-AFI); N_found=p'*AFI*Q.
+- Validado: reproduce Dodge (CSP-1) y las formas cerradas regenerativas de CSP-1/2/3 a
+  ~1e-9; reproduce CSP-4 (k=3, SIN forma cerrada) contra simulación a <1%.
+- Decisión metodológica: para i finito el solve directo del espacio nulo es exacto y
+  más simple que el método R-matrix de Neuts (que es para espacios infinitos). Presenta
+  la estructura de bloques como el QBD subyacente.
+- Parámetros fijos: Q=1000, c_ins=1.0, c_rew=20.0.
+
+## ASSETS EXISTENTES EN ESTE DIRECTORIO
+- `csp_matrix_framework.py` — build_transition_matrix + CSPMatrixModel (solve
+  estacionario) + afi_closed_form (validación) + simulate_plan + auto-test. REUTILÍZALO.
+- `article_matrix.tex` — BORRADOR de 3 pp. que YA compila, con el TEOREMA DE
+  UNIFICACIÓN enunciado y prueba ESBOZADA (marcada para completar). Tiene `[TODO]`.
+- `README.md`.
+
+## TAREAS
+T1 — DEMOSTRACIÓN (núcleo del paper). Completa la prueba del Teorema de unificación en
+   `article_matrix.tex`: o bien (a) deriva las probabilidades estacionarias en forma
+   cerrada (pi_Sj, pi_M, pi_Vj) y muestra la igualdad término a término con
+   AFI=(u+I_S)/(u+L_S); o bien (b) da el argumento de renovación riguroso que conecta
+   la cadena de bloques con el ciclo regenerativo. Incluye existencia/unicidad
+   (cadena finita irreducible aperiódica). Verifica numéricamente cualquier paso clave.
+T2 — Optimizador (i,f,k). Crea `optimize_matrix.py` (RUTAS RELATIVAS): grid en (i,k) +
+   Brent en f sobre el modelo matricial. Demuestra la generalidad optimizando al menos
+   un PLAN HÍBRIDO NO ESTÁNDAR (ej. "3 unidades de verificación, solo la 3ª decide
+   revertir"): codifícalo editando el bloque V y optimízalo. Guarda resultados en CSV.
+T3 — Comparación matricial vs forma cerrada: tabla de tiempo de cómputo y exactitud
+   (cuando la forma cerrada existe), y un caso (CSP-4+) donde solo el matricial aplica.
+   Nota: para i grande el solve denso es O(n^3); discute solver disperso si hace falta.
+T4 — Completar el borrador `article_matrix.tex`: rellena los `[TODO]` (Introduction,
+   Related Work con métodos QBD/Neuts, Generality con el plan híbrido, Results,
+   Limitations/Extensions, Conclusions, bibliografía). Quita banner DRAFT y macros.
+   Compila limpio (2 pasadas).
+
+## CRITERIOS DE ACEPTACIÓN
+- Teorema de unificación con prueba COMPLETA (no esbozada) y verificada numéricamente.
+- `optimize_matrix.py` corre (rutas relativas) e incluye un plan híbrido no estándar.
+- Tabla de validación/comparación matricial vs forma cerrada (precisión ~1e-9) y vs
+  simulación para el plan sin forma cerrada.
+- .tex compila a PDF limpio (sin `??`), banner DRAFT fuera.
+- Reporta: nº de páginas, estado de la prueba, y qué plan no estándar se optimizó.
+
+## RESTRICCIONES
+- NO hagas commits de git salvo que se te pida.
+- Trabaja con herramientas de edición de archivos (no escribas con shell).
+- Compila seguido. Usa rutas relativas en TODOS los scripts.
+- Distingue lo demostrado de lo observado numéricamente (un teorema debe estar probado,
+  no solo verificado numéricamente).
+- Hereda el caveat de definiciones CSP-2/CSP-3 del Paper 3: reconciliar con
+  MIL-STD-1235 / Dodge & Torrey si aplica.
+- No reescribas csp_matrix_framework.py; extiéndelo.
